@@ -1,0 +1,91 @@
+---
+title: NuGet Client
+description: Use SuperGuard.AspNetCore to validate JWTs, enforce live authorization, and call SuperGuard APIs.
+---
+
+`SuperGuard.AspNetCore` is the .NET integration package for SuperGuard. It is designed for ASP.NET Core business applications.
+
+## Install
+
+```bash
+dotnet add package SuperGuard.AspNetCore
+```
+
+## Configure
+
+Add a `SuperGuard` section:
+
+```json
+{
+  "SuperGuard": {
+    "BaseUrl": "https://your-superguard-host",
+    "Issuer": "SuperGuard",
+    "Audience": "SuperGuard.Api",
+    "ApiKey": "your-shared-api-key",
+    "ClockSkewSeconds": 300,
+    "CheckerTimeoutSeconds": 10,
+    "MaxJwksAgeSeconds": 300
+  }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `BaseUrl` | Base URL of your SuperGuard instance (required). |
+| `Issuer` | Must match SuperGuard `Jwt:Issuer`. |
+| `Audience` | Must match SuperGuard `Jwt:Audience`. |
+| `ApiKey` | Shared key sent as `X-API-Key` where needed. |
+| `ClockSkewSeconds` | Token lifetime tolerance (default 300). |
+| `CheckerTimeoutSeconds` | Timeout for JWKS/checker calls (default 10). |
+| `MaxJwksAgeSeconds` | Max JWKS cache age (default 300). |
+
+## Register
+
+```csharp
+builder.Services.AddSuperGuard(builder.Configuration);
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+## JWT validation
+
+- Validates RS256 access tokens locally.
+- Fetches public keys from SuperGuard `/.well-known/jwks.json`.
+- Caches JWKS and refreshes when a token has an unknown `kid`.
+
+## Authorization
+
+The package performs live authorization checks with SuperGuard:
+
+- `[Authorize(Roles = "admin,manager")]` → role check (any-of semantics as implemented by SuperGuard)
+- `.RequireAuthorization("orders")` → permission check
+- `.RequireAuthorization("orders.delete")` → permission + action check
+
+<Callout type="important" title="Fail closed">
+If SuperGuard is unreachable, times out, or returns an invalid/non-contract response for a checker call, the package returns **503**. It does not silently allow access.
+</Callout>
+
+JWT role claims are not the source of truth for these authorization decisions.
+
+## Typed API client
+
+Inject `ISuperGuardClient` for typed SuperGuard API calls. It covers API-key-protected surfaces (tenants/companies, users, roles, permissions, dashboard, history) and exposes generic send methods.
+
+It also provides typed auth methods for anonymous and JWT-protected auth endpoints (per mode families where applicable).
+
+```csharp
+public class TenantsService(ISuperGuardClient superGuard)
+{
+    public Task<PagedResult<TenantResponse>> ListAsync(CancellationToken ct) =>
+        superGuard.GetTenantsAsync(pageNumber: 1, pageSize: 25, cancellationToken: ct);
+}
+```
+
+## Error handling
+
+- `SuperGuardApiException` — HTTP error response (includes status and ProblemDetails info such as error code).
+- `SuperGuardTransportException` — network/transport failure.
+
+See [Troubleshooting](/docs/troubleshooting/) for common integration issues.

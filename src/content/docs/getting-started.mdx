@@ -1,0 +1,134 @@
+---
+title: Getting Started
+description: Deploy your own SuperGuard instance, configure it, and connect your first ASP.NET Core application.
+---
+
+This guide shows the basic path to run SuperGuard and integrate it with an ASP.NET Core application.
+
+## Prerequisites
+
+- **Docker** and **Docker Compose** (for the quickest setup)
+- **SQL Server** (the provided Compose file includes SQL Server)
+- **.NET 10 SDK** if you want to build from source or integrate a .NET app
+- A place to store secrets safely (environment variables or a secret manager)
+
+## 1. Run SuperGuard with Docker
+
+SuperGuard ships with a Dockerfile and a `compose.yaml` in the repository. The Compose setup runs SQL Server and SuperGuard together, creates a persistent volume for signing keys, and applies database migrations automatically at startup.
+
+```bash
+# From the SuperGuard repository root
+docker compose up --build --wait
+```
+
+The sample Compose file exposes SuperGuard on `http://localhost:8080` by default (`SUPERGUARD_HOST_PORT`).
+
+<Callout type="warning" title="Replace sample secrets">
+The repository's Compose file and `appsettings.json` contain development-only placeholder values. Replace them before any real deployment. Do not use sample passwords or API keys in production.
+</Callout>
+
+### Important environment variables
+
+The Compose file wires these values (you can override them with environment variables):
+
+| Variable | Purpose |
+| --- | --- |
+| `MSSQL_SA_PASSWORD` | SQL Server `sa` password (also used by the app connection string). |
+| `SUPERGUARD_API_KEY` | Shared API key for API-key-protected endpoints (`X-API-Key`). |
+| `SUPERGUARD_INITIAL_SUPER_ADMIN_TEMPORARY_PASSWORD` | Temporary password for the seeded super-admin user. Must satisfy the password policy. |
+| `SUPERGUARD_HOST_PORT` | Host port mapped to the container (default `8080`). |
+| `ApplicationMode` | Application mode: `Standalone`, `MultiTenant`, or `MultiCompany`. |
+| `ConnectionStrings__SuperGuard` | SQL Server connection string. |
+| `SigningKeys__Directory` | Directory for RSA signing keys (default `/keys`, persisted by volume). |
+
+See [Configuration](/docs/configuration/) for the full list.
+
+## 2. Confirm the service is healthy
+
+The container health check calls:
+
+```text
+GET /api/super-guard/home/health-check
+```
+
+When running locally with the default port:
+
+```bash
+curl http://localhost:8080/api/super-guard/home/health-check
+```
+
+## 3. Understand the initial admin access
+
+On startup, SuperGuard applies pending migrations and seeds initial data. The seeded super-admin account uses a **fixed username**: `admin`.
+
+- The email and temporary password come from `InitialSuperAdmin` configuration (`InitialSuperAdmin__Email`, `InitialSuperAdmin__TemporaryPassword`).
+- The username is not configurable.
+- The temporary password must satisfy the Identity password policy (minimum 8 characters, with digit, lowercase, and uppercase).
+
+<Callout type="important" title="Temporary password">
+Set a strong `InitialSuperAdmin__TemporaryPassword` before first startup. The seeded admin can sign in and then change the password through the normal password flow.
+</Callout>
+
+## 4. Choose the application mode
+
+SuperGuard runs in exactly one mode per instance:
+
+| Mode | Use when | Company/Tenant context |
+| --- | --- | --- |
+| `Standalone` | One application with no company/tenant separation | Not used |
+| `MultiCompany` | Users belong to companies | Company context applies |
+| `MultiTenant` | Users belong to tenants | Tenant context applies |
+
+Set the mode with the `ApplicationMode` configuration value (or `ApplicationMode` environment variable). Use a fresh/empty database when switching modes.
+
+Read [Application Modes](/docs/concepts/modes/) before creating real data.
+
+## 5. Integrate your ASP.NET Core app
+
+Install the NuGet package in your business project:
+
+```bash
+dotnet add package SuperGuard.AspNetCore
+```
+
+Configure it (for example in `appsettings.json`):
+
+```json
+{
+  "SuperGuard": {
+    "BaseUrl": "https://your-superguard-host",
+    "Issuer": "SuperGuard",
+    "Audience": "SuperGuard.Api",
+    "ApiKey": "your-shared-api-key",
+    "ClockSkewSeconds": 300
+  }
+}
+```
+
+Register and enable it:
+
+```csharp
+builder.Services.AddSuperGuard(builder.Configuration);
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/orders", () => Results.Ok())
+   .RequireAuthorization("orders.read");
+```
+
+SuperGuard validates JWTs locally using the JWKS endpoint and performs live authorization checks for role/permission policies.
+
+See the full guide: [NuGet Client](/docs/nuget-client/).
+
+## 6. Next steps
+
+- Configure real secrets and URLs: [Configuration](/docs/configuration/)
+- Learn the access model: [Authorization](/docs/authorization/)
+- Explore the HTTP API: [API Reference](/docs/api-reference/)
+- Prepare for production: [Docker & Deployment](/docs/deployment/)
+
+<Callout type="tip" title="Common first-run issues">
+If startup fails, check the database connection string, SQL Server readiness, and the initial admin password policy. See [Troubleshooting](/docs/troubleshooting/).
+</Callout>

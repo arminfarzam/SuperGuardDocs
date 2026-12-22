@@ -1,0 +1,58 @@
+---
+title: Management vs Business
+description: Understand the difference between Management and Business users, roles, and permissions in SuperGuard.
+---
+
+SuperGuard uses two scope names: **Management** and **Business**. These names describe how access is used.
+
+<Callout type="important" title="Terminology">
+Use "Management" and "Business" in product language. Do not use the old "Global" term for this concept.
+</Callout>
+
+## Management
+
+Management access is for operating the SuperGuard instance itself.
+
+- **Management users** can access the SuperGuard admin panel (based on their roles/permissions).
+- **Management roles** group Management permissions.
+- **Management permissions** describe actions inside the SuperGuard management experience (for example, managing users, roles, permissions, actions, tenants/companies, or viewing history).
+
+A Management user may not have a Company or Tenant business association, depending on the selected application mode and how the user is created.
+
+## Business
+
+Business access is for your connected business application.
+
+- **Business users** are users of your business application.
+- **Business roles** group Business permissions.
+- **Business permissions** describe capabilities in your business application (for example, `orders.read` or a permission/action pair you define).
+
+Business users and their Company/Tenant associations depend on the selected application mode.
+
+## How this appears in the product
+
+| Area | Management | Business |
+| --- | --- | --- |
+| Main purpose | Operate SuperGuard | Control access in your business app |
+| Typical surface | Admin panel (Razor Pages) | Your ASP.NET Core app + SuperGuard APIs |
+| Permission type in source | `Management` | `Business` |
+| API permission endpoints | Not exposed as Management by the permissions API | Exposed/managed by permissions API |
+
+<Callout type="note" title="Permission API scope">
+The permissions API is designed for Business permissions. Management permissions are seeded for the admin panel and are not exposed through the same permission API surface.
+</Callout>
+
+## Roles and permissions
+
+SuperGuard authorization is based on:
+
+- **Permission**: the resource or area (for example `users`, `orders`, `settings`).
+- **Action**: the operation (for example `read`, `create`, `update`, `delete`).
+- **Role permission**: a role can receive a permission by itself, or a permission with a specific action.
+
+Examples:
+
+- `orders` + `read` (permission with action)
+- `dashboard` (permission only)
+
+The exact meaning of a permission-only grant depends on how it is checked. See [Authorization](/docs/authorization/).

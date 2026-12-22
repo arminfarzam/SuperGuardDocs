@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/*
+  =========================================================
+  SUPERGUARD DESIGN TOKENS — CHANGE THE PALETTE HERE
+  =========================================================
+  This is the single source of truth for the site's colors.
+  1) Edit the brand/semantic values below.
+  2) Light theme values live in :root.
+  3) Dark theme values live in .dark (same token names).
+  4) Tailwind utilities are mapped to these tokens in the
+     @theme block (e.g. bg-primary, text-muted-foreground).
+  5) Components should use semantic utilities (bg-primary,
+     text-foreground, border-border) — never hard-coded hex.
+  
+  Brand accent: "Guard Teal" — a confident teal/green that
+  signals security and trust. To rebrand, replace the
+  --primary / --accent / --ring values in both themes.
+  =========================================================
+*/
+
+:root {
+  /* Brand */
+  --primary: #0f766e;            /* teal-700: main brand/action */
+  --primary-foreground: #f0fdfa;  /* text on primary */
+  --accent: #0d9488;             /* teal-600: accent highlights */
+  --accent-foreground: #f0fdfa;
+
+  /* Neutrals / surfaces */
+  --background: #f8fafb;         /* page background */
+  --foreground: #111827;         /* main text */
+  --surface: #ffffff;            /* cards/panels */
+  --surface-muted: #f1f5f7;      /* muted panels / table stripes */
+  --muted: #eef2f4;              /* muted blocks */
+  --muted-foreground: #5b6775;   /* secondary text */
+  --border: #dbe3e8;             /* borders/dividers */
+  --input: #d5dde3;              /* input borders */
+  --ring: #0f766e;               /* focus ring */
+
+  /* Semantic status */
+  --success: #15803d;
+  --success-foreground: #f0fdf4;
+  --warning: #b45309;
+  --warning-foreground: #fffbeb;
+  --danger: #be123c;
+  --danger-foreground: #fff1f2;
+
+  /* Docs / code */
+  --code-background: #f3f6f8;
+  --sidebar-background: #f4f7f8;
+
+  /* Misc */
+  --radius: 0.625rem;
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 16px rgba(17, 24, 39, 0.04);
+}
+
+.dark {
+  /* Brand */
+  --primary: #2dd4bf;            /* teal-400: bright on dark */
+  --primary-foreground: #042f2e;
+  --accent: #5eead4;             /* teal-300 */
+  --accent-foreground: #042f2e;
+
+  /* Neutrals / surfaces */
+  --background: #0b1114;         /* deep blue-black */
+  --foreground: #e6edf1;         /* main text */
+  --surface: #121a1f;            /* cards/panels */
+  --surface-muted: #172126;      /* muted panels */
+  --muted: #1a252b;              /* muted blocks */
+  --muted-foreground: #97a6b2;   /* secondary text */
+  --border: #24323a;             /* borders/dividers */
+  --input: #2a3a43;              /* input borders */
+  --ring: #2dd4bf;               /* focus ring */
+
+  /* Semantic status */
+  --success: #4ade80;
+  --success-foreground: #052e16;
+  --warning: #fbbf24;
+  --warning-foreground: #451a03;
+  --danger: #fb7185;
+  --danger-foreground: #4c0519;
+
+  /* Docs / code */
+  --code-background: #0f181c;
+  --sidebar-background: #0e161a;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Map semantic tokens to Tailwind v4 theme utilities. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-code-background: var(--code-background);
+  --color-sidebar-background: var(--sidebar-background);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+}
+
+/* Base */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--foreground);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Prose / docs typography */
+.prose-docs {
+  color: var(--foreground);
+  line-height: 1.75;
+  font-size: 1rem;
+}
+.prose-docs > * + * { margin-top: 1.25em; }
+.prose-docs h1, .prose-docs h2, .prose-docs h3, .prose-docs h4 {
+  color: var(--foreground);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 6rem;
+}
+.prose-docs h1 { font-size: 2rem; margin-top: 0; }
+.prose-docs h2 { font-size: 1.5rem; margin-top: 2.25em; padding-bottom: 0.4em; border-bottom: 1px solid var(--border); }
+.prose-docs h3 { font-size: 1.2rem; margin-top: 1.75em; }
+.prose-docs h4 { font-size: 1.05rem; margin-top: 1.5em; }
+.prose-docs p { color: var(--foreground); }
+.prose-docs a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.prose-docs a:hover { color: var(--accent); }
+.prose-docs strong { color: var(--foreground); font-weight: 650; }
+.prose-docs ul, .prose-docs ol { padding-left: 1.5em; }
+.prose-docs ul { list-style: disc; }
+.prose-docs ol { list-style: decimal; }
+.prose-docs li + li { margin-top: 0.4em; }
+.prose-docs blockquote {
+  border-left: 3px solid var(--primary);
+  padding: 0.75em 1em;
+  background: var(--surface-muted);
+  color: var(--muted-foreground);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.prose-docs hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+.prose-docs table { width: 100%; border-collapse: collapse; font-size: 0.925rem; display: block; overflow-x: auto; }
+.prose-docs th, .prose-docs td { border: 1px solid var(--border); padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
+.prose-docs th { background: var(--surface-muted); font-weight: 600; color: var(--foreground); }
+.prose-docs tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-muted) 45%, transparent); }
+.prose-docs code:not(pre code) {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  background: var(--muted);
+  color: var(--foreground);
+  padding: 0.15em 0.4em;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border);
+  word-break: break-word;
+}
+.prose-docs pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  background: var(--code-background) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  margin: 1.25em 0;
+}
+.prose-docs pre code { background: transparent; padding: 0; border: 0; font-size: inherit; color: inherit; }
+.prose-docs img { border-radius: var(--radius-md); border: 1px solid var(--border); }
+
+/* Utility */
+.container-page { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 640px) { .container-page { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .container-page { padding-inline: 2rem; } }
+
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 1rem; top: 1rem; width: auto; height: auto; padding: 0.75rem 1rem;
+  background: var(--primary); color: var(--primary-foreground); border-radius: var(--radius-md); z-index: 1000;
+}

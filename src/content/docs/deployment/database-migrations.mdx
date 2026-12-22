@@ -1,0 +1,43 @@
+---
+title: Database & Migrations
+description: How SuperGuard applies EF Core migrations and how to handle upgrades.
+---
+
+SuperGuard uses Entity Framework Core migrations. Migration sets are mode-specific.
+
+## Automatic startup migration
+
+On startup, SuperGuard applies pending migrations for the configured mode, then runs seeders (initial super admin and permission seeds).
+
+This means a fresh database can be created, migrated, and seeded in one run.
+
+## Mode-specific migrations
+
+The project keeps separate migration sets:
+
+- `Migrations/Standalone`
+- `Migrations/TenantCompany` (shared by Tenant and Company)
+
+It also uses mode-specific migration history tables.
+
+<Callout type="warning" title="Switching modes">
+Use a fresh/empty database when switching application modes.
+</Callout>
+
+## Manual EF Core commands (development)
+
+For development/source workflows, use `dotnet ef` with the server as startup project and pass the mode:
+
+```powershell
+$env:ConnectionStrings__SuperGuard='Server=(localdb)\MSSQLLocalDB;Database=SuperGuard;Trusted_Connection=True;TrustServerCertificate=True'
+dotnet ef database update --project src/SuperGuard.Infrastructure --startup-project src/SuperGuard.Server --context SuperGuardDbContext -- --application-mode Standalone
+```
+
+## Backup and restore
+
+Before upgrades:
+
+- Back up the SQL Server database.
+- Back up the signing-key volume (`/keys`).
+
+Restoring the database without the matching signing keys can affect token validation for existing tokens.

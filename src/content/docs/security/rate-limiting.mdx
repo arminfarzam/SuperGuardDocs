@@ -1,0 +1,47 @@
+---
+title: Rate Limiting
+description: How SuperGuard applies endpoint rate limits.
+---
+
+SuperGuard includes built-in ASP.NET Core rate limiting (in-memory, single instance).
+
+## How it works
+
+- Rate limiting is config-driven (`RateLimiting` section).
+- Only endpoints listed in `RateLimiting:Endpoints` are limited.
+- Limits are applied per configured dimension (IP, Phone, Email).
+- Exceeding a limit returns **429 Too Many Requests** with ProblemDetails (`RATE_LIMIT_EXCEEDED`) and `Retry-After` when available.
+
+## Dimensions
+
+| Dimension | Source |
+| --- | --- |
+| IP | `Connection.RemoteIpAddress` (no X-Forwarded-For trust) |
+| Phone | Request body phone/identifier (normalized where applicable) |
+| Email | Request body email/identifier |
+
+## Example
+
+```json
+{
+  "RateLimiting": {
+    "Enabled": true,
+    "Defaults": {
+      "Type": "SlidingWindow",
+      "SegmentsPerWindow": 6,
+      "Ip": { "Enabled": true, "PermitLimit": 100, "WindowSeconds": 60 },
+      "Phone": { "Enabled": false, "PermitLimit": 5, "WindowSeconds": 300 },
+      "Email": { "Enabled": false, "PermitLimit": 5, "WindowSeconds": 300 }
+    },
+    "Endpoints": [
+      { "Name": "GenerateOtp", "Phone": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 } },
+      { "Name": "Login", "Phone": { "Enabled": true, "PermitLimit": 5, "WindowSeconds": 300 } },
+      { "Name": "ForgotPassword", "Email": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 } }
+    ]
+  }
+}
+```
+
+<Callout type="note" title="Deployment note">
+Because limits are in-memory, each instance keeps its own counters. Counters reset on restart.
+</Callout>

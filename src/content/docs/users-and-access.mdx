@@ -1,0 +1,52 @@
+---
+title: Users & Access
+description: How SuperGuard models users, roles, memberships, and mode-specific access.
+---
+
+SuperGuard manages users, roles, permissions, and (depending on mode) company/tenant access.
+
+## User types (by usage)
+
+- **Management users**: operate the SuperGuard admin panel.
+- **Business users**: use your connected business application.
+
+See [Management vs Business](/docs/concepts/management-vs-business/).
+
+## User identifiers
+
+Authentication can use identifiers such as username/email/phone number (based on implementation rules). Identifier normalization/validation is enforced by SuperGuard (including phone normalization rules).
+
+<Callout type="note" title="Validation is enforced">
+Use real validation behavior from the API responses as the final guide. The server enforces identifier and password rules.
+</Callout>
+
+## Mode differences
+
+<ModeTabs>
+  <ModePanel mode="standalone">
+    <p><strong>Standalone</strong>: users/roles are managed in one scope. No company/tenant membership context.</p>
+  </ModePanel>
+  <ModePanel mode="company">
+    <p><strong>Company</strong>: user and role APIs use Company-mode request/response shapes. Company membership/access is part of user management. Company routes use <code>/companies</code>.</p>
+  </ModePanel>
+  <ModePanel mode="tenant">
+    <p><strong>Tenant</strong>: user and role APIs use Tenant-mode request/response shapes. Tenant membership/access is part of user management. Tenant routes use <code>/tenants</code>.</p>
+  </ModePanel>
+</ModeTabs>
+
+## Roles
+
+- Roles can be scoped by mode.
+- Role permissions can include permission-only or permission+action assignments.
+- The Owner role is a special system role (protected by implementation rules).
+
+## User profile and sessions
+
+- Profile update endpoint: `PUT /api/super-guard/users/profile` (API key protected; user id is passed in body).
+- Session endpoints are under `/api/super-guard/auth/*` and require JWT auth.
+
+## Related pages
+
+- [Authentication](/docs/authentication/)
+- [Authorization](/docs/authorization/)
+- [API Reference](/docs/api-reference/)

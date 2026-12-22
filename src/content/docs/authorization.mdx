@@ -1,0 +1,70 @@
+---
+title: Authorization
+description: Understand roles, permissions, actions, and how SuperGuard evaluates access.
+---
+
+SuperGuard authorization is based on roles, permissions, and actions.
+
+## Model
+
+- **Permission**: a resource/area (example: `orders`, `users`).
+- **Action**: an operation (example: `read`, `create`, `update`, `delete`).
+- **Role permission**: assigns a permission to a role, optionally with a specific action.
+
+A role can receive:
+
+- a permission with a specific action (for example `orders` + `read`)
+- a permission without an action (permission-only)
+
+## Permission types
+
+SuperGuard uses two permission types:
+
+- **Management** — for SuperGuard admin panel access
+- **Business** — for your connected business application
+
+The permissions API is intended for Business permissions. Management permissions are seeded for the admin panel and are not exposed through the same API surface.
+
+## How checks work
+
+SuperGuard exposes authorization check endpoints (require JWT + `X-API-Key`):
+
+```http
+GET /api/super-guard/authorization/has-role?roleNames=admin,manager
+GET /api/super-guard/authorization/has-permission?permissionName=orders
+GET /api/super-guard/authorization/has-permission-action?permissionName=orders&actionName=read
+```
+
+Response:
+
+```json
+{ "allowed": true }
+```
+
+Notes:
+
+- `roleNames` is comma-separated (any-of match).
+- A permission-only grant can satisfy a permission-action check.
+- Tenant/Company mode checks use the JWT tenant context as implemented by SuperGuard.
+
+## ASP.NET Core integration
+
+Use `SuperGuard.AspNetCore` to apply checks with normal ASP.NET Core authorization:
+
+```csharp
+builder.Services.AddSuperGuard(builder.Configuration);
+
+app.MapGet("/orders", () => Results.Ok())
+   .RequireAuthorization("orders.read");
+
+app.MapGet("/admin-area", () => Results.Ok())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "admin,manager" });
+```
+
+<Callout type="important" title="Live checks and fail-closed behavior">
+The package calls SuperGuard for live authorization decisions. It does not use JWT role claims as the source of truth for these checks. If the checker call fails (timeout/network/invalid response), the package returns 503.
+</Callout>
+
+## Admin panel authorization
+
+The admin panel uses policy-based Razor Page authorization with Management permissions and a permission checker service. It is separate from the business app JWT flow.

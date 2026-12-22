@@ -1,0 +1,104 @@
+---
+title: Configuration
+description: Configure SuperGuard with app settings and environment variables.
+---
+
+SuperGuard is configured through standard ASP.NET Core configuration. Environment variables override `appsettings.json` values (use `__` for nested keys).
+
+<Callout type="warning" title="Protect secrets">
+Never commit real connection strings, API keys, or passwords. Use environment variables or a secret manager in real deployments.
+</Callout>
+
+## Core settings
+
+| Key | Purpose | Example / default (sample) |
+| --- | --- | --- |
+| `ConnectionStrings:SuperGuard` | SQL Server connection string | `Server=...;Database=SuperGuard;...` |
+| `ApplicationMode` | Application mode | `Standalone`, `MultiTenant`, or `MultiCompany` |
+
+## JWT
+
+| Key | Purpose | Sample |
+| --- | --- | --- |
+| `Jwt:Issuer` | JWT issuer | `SuperGuard` |
+| `Jwt:Audience` | JWT audience | `SuperGuard.Api` |
+| `Jwt:AccessTokenLifetimeMinutes` | Access token lifetime (minutes) | `15` |
+| `Jwt:RefreshTokenLifetimeDays` | Refresh token lifetime (days) | `7` |
+| `Jwt:ClockSkewSeconds` | Clock skew tolerance | `300` |
+
+## Signing keys (RS256)
+
+| Key | Purpose | Sample |
+| --- | --- | --- |
+| `SigningKeys:Directory` | Directory for RSA key files | `/keys` |
+| `SigningKeys:KeySizeBits` | RSA key size | `2048` |
+| `SigningKeys:JwksCacheSeconds` | JWKS cache duration | `60` |
+
+Keys are generated at runtime into the configured directory (for example `keys.json`, `<kid>.pem`, `keys.lock`). Do not bake private keys into images.
+
+## API key
+
+| Key | Purpose | Sample |
+| --- | --- | --- |
+| `ApiKey:Key` | Shared `X-API-Key` value for API-key-protected endpoints | dev placeholder (replace) |
+
+Use env var `ApiKey__Key` in real deployments.
+
+## Initial super-admin
+
+| Key | Purpose | Notes |
+| --- | --- | --- |
+| `InitialSuperAdmin:Email` | Seeded super-admin email | Required for seeding |
+| `InitialSuperAdmin:TemporaryPassword` | Seeded super-admin temporary password | Must satisfy password policy (min 8, digit, lower, upper) |
+
+The super-admin username is fixed to `admin` (not configurable).
+
+## Callbacks
+
+SuperGuard calls your Business Project for OTP/password/verification delivery. It does not send SMS/email itself.
+
+| Key | Purpose |
+| --- | --- |
+| `Callbacks:PostOtpUrl` | OTP callback URL |
+| `Callbacks:PostPasswordResetUrl` | Password reset callback URL |
+| `Callbacks:PostPhoneNumberValidationUrl` | Phone verification callback URL |
+| `Callbacks:PostEmailVerificationUrl` | Email verification callback URL |
+| `Callbacks:TimeoutSeconds` | Callback timeout (seconds) |
+
+An empty/missing URL means that callback is not configured; invoking that flow fails with a callback configuration error.
+
+## Token lifetimes (one-time codes/tokens)
+
+| Key | Purpose | Sample |
+| --- | --- | --- |
+| `TokenLifetimes:OtpLoginMinutes` | OTP login code lifetime | `5` |
+| `TokenLifetimes:PhoneVerificationMinutes` | Phone verification code lifetime | `5` |
+| `TokenLifetimes:EmailVerificationMinutes` | Email verification code lifetime | `5` |
+| `TokenLifetimes:PasswordResetMinutes` | Password reset token lifetime | `30` |
+
+## Rate limiting
+
+Rate limiting is in-memory and config-driven. Only endpoints listed under `RateLimiting:Endpoints` are limited.
+
+| Key | Purpose |
+| --- | --- |
+| `RateLimiting:Enabled` | Enables/disables rate limiting |
+| `RateLimiting:Defaults` | Default limiter settings |
+| `RateLimiting:Endpoints` | Per-endpoint overrides (by endpoint name) |
+
+See [Rate Limiting](/docs/security/rate-limiting/) for details.
+
+## Example (environment variables)
+
+```bash
+ApplicationMode=Standalone
+ConnectionStrings__SuperGuard="Server=sqlserver;Database=SuperGuard;User Id=sa;Password=<password>;TrustServerCertificate=True"
+Jwt__Issuer=SuperGuard
+Jwt__Audience=SuperGuard.Api
+Jwt__AccessTokenLifetimeMinutes=15
+Jwt__RefreshTokenLifetimeDays=7
+SigningKeys__Directory=/keys
+ApiKey__Key=<strong-random-key>
+InitialSuperAdmin__Email=admin@example.com
+InitialSuperAdmin__TemporaryPassword=<strong-temporary-password>
+```

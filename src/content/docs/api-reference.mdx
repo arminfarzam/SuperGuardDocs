@@ -1,0 +1,172 @@
+---
+title: API Reference
+description: HTTP API endpoints exposed by SuperGuard, grouped by area.
+---
+
+SuperGuard exposes Minimal API endpoints under:
+
+```text
+/api/super-guard
+```
+
+## Authentication rules
+
+| Endpoint group | Auth |
+| --- | --- |
+| Auth (login/otp/generate-otp/refresh/forgot/reset) | Anonymous (as defined per endpoint) |
+| Auth (change-password, select-company, sessions, userinfo, verification) | JWT Bearer |
+| Users / Roles / Permissions / Dashboard / History | `X-API-Key` (machine-to-machine) |
+| Tenants or Companies | `X-API-Key` (mode-dependent) |
+| Authorization checks | JWT Bearer + `X-API-Key` |
+| Actions | JWT Bearer (see server behavior/policy) |
+
+<Callout type="note" title="Mode-specific routes">
+Some routes/schemas exist only in specific modes (for example Companies vs Tenants, select-company, and per-mode user/role/auth schemas). The server registers only the active mode variant.
+</Callout>
+
+## Health
+
+| Method | Route | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/api/super-guard/home/health-check` | Anonymous | Health/readiness endpoint (used by Docker healthcheck). |
+
+## Authentication
+
+Base: `/api/super-guard/auth`
+
+| Method | Route | Auth | Notes |
+| --- | --- | --- | --- |
+| POST | `/login` | Anonymous | Mode-specific request schema. |
+| POST | `/generate-otp` | Anonymous | Returns 204; OTP delivered via callback. |
+| POST | `/otp-login` | Anonymous | Mode-specific request schema. |
+| POST | `/refresh-token` | Anonymous | Rotates refresh token. |
+| POST | `/forgot-password` | Anonymous | Returns 204; reset token delivered via callback. |
+| POST | `/reset-password` | Anonymous | Resets password. |
+| POST | `/change-password` | JWT | Changes password for current user. |
+| POST | `/select-company` | JWT | Company mode only. |
+| POST | `/logout` | JWT | Revokes current session. |
+| POST | `/logout-all` | JWT | Revokes sessions in current scope. |
+| POST | `/logout-all-companies` | JWT | Company mode only. |
+| GET | `/sessions` | JWT | Lists active sessions in current scope. |
+| DELETE | `/sessions/{sessionId}` | JWT | Revokes one owned session. |
+| GET | `/userinfo` | JWT | Returns current user info (mode-specific response). |
+| POST | `/phone-verification/*` | JWT | Phone verification request/verify flow. |
+| POST | `/email-verification/*` | JWT | Email verification request/verify flow. |
+
+## Users
+
+Base: `/api/super-guard/users` (API key)
+
+Common endpoints:
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/` | Paged list (mode-specific response). Supports paging/filter params including `excludeUserId` where applicable. |
+| GET | `/lookup` | Lightweight lookup. |
+| GET | `/check-username-availability` | Mode-specific query params. |
+| GET | `/{id}` | Get by id (mode-specific response). |
+| POST | `/` | Create (mode-specific body). |
+| PUT | `/{id}` | Update (mode-specific body). |
+| DELETE | `/{id}` | Delete/deactivate flow per implementation (see response codes). |
+| POST | `/{id}/activate` | Activate user. |
+| POST | `/{id}/deactivate` | Deactivate user. |
+| POST | `/{id}/unlock` | Unlock user. |
+| PUT | `/profile` | Update profile (target user id in body). |
+| GET | `/{id}/roles` | Get roles (mode-specific). |
+| POST | `/{id}/roles` | Set roles (replace semantics). |
+| DELETE | `/{id}/roles/{roleId}` | Remove role assignment. |
+| GET | `/{id}/companies` | User companies (Company mode relevant). |
+
+## Roles
+
+Base: `/api/super-guard/roles` (API key)
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| POST | `/` | Create role (mode-specific body). |
+| GET | `/` | Paged list (mode-specific). |
+| GET | `/lookup` | Lookup (mode-specific). |
+| GET | `/{id}` | Get by id. |
+| PUT | `/{id}` | Update (mode-specific). |
+| DELETE | `/{id}` | Delete role. |
+
+## Permissions
+
+Base: `/api/super-guard/permissions` (API key)
+
+Business-permission API (Management permission IDs/names are not exposed through this API).
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/` | Paged list. |
+| GET | `/{id}` | Get by id. |
+| GET | `/by-name/{name}` | Get by name. |
+| POST | `/` | Create permission. |
+| PUT | `/{id}` | Update permission. |
+| DELETE | `/{id}` | Delete permission. |
+
+## Actions
+
+Base: `/api/super-guard/actions` (JWT auth)
+
+Supports action management endpoints (list/get/create/update/delete) used by permission/action modeling.
+
+## Authorization checks
+
+Base: `/api/super-guard/authorization` (JWT + API key)
+
+| Method | Route | Query params |
+| --- | --- | --- |
+| GET | `/has-role` | `roleNames` (comma-separated) |
+| GET | `/has-permission` | `permissionName` |
+| GET | `/has-permission-action` | `permissionName`, `actionName` |
+
+Returns: `{ "allowed": boolean }`.
+
+## Tenants / Companies
+
+Mode-dependent base (API key):
+
+- Tenant mode: `/api/super-guard/tenants`
+- Company mode: `/api/super-guard/companies`
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/lookup` | Lookup items. |
+| GET | `/` | Paged list. |
+| GET | `/{key}` | Get by key. |
+| POST | `/` | Create. |
+| PUT | `/{key}` | Update. |
+| DELETE | `/{key}` | Delete. |
+| POST | `/{key}/set-active` | Activate/deactivate. |
+
+## Dashboard
+
+Base: `/api/super-guard/dashboard` (API key)
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/summary` | Totals (permissions count is Business-only for this API). |
+| GET | `/new-users` | New users (last 7/30 days). |
+| GET | `/user-registration-trend` | `period` (1..365 days). |
+| GET | `/recent-users` | Recent users. |
+| GET | `/accounts-attention` | Locked/unverified/inactive counts. |
+| GET | `/recent-activities` | Recent audit activities. |
+
+Tenant/Company mode may accept an optional scope key query parameter (`tenantKey` / `companyKey`) on dashboard endpoints.
+
+## History (Audit)
+
+Base: `/api/super-guard/history` (API key)
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/` | Paged audit logs (filters: dates/action/actor/page). |
+| GET | `/actions` | Distinct action names. |
+| GET | `/{id}` | Audit log details. |
+
+Tenant/Company mode accepts optional scope key on list endpoint (`tenantKey` / `companyKey`).
+
+## Error format
+
+Errors use RFC 7807 ProblemDetails (with `code` extension for business errors). Common statuses include 400, 401, 403, 404, 409, 429, and 500 (or 503 from client-side fail-closed checks in the NuGet package).

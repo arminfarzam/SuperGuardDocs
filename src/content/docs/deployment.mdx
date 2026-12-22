@@ -1,0 +1,77 @@
+---
+title: Docker & Deployment
+description: Deploy SuperGuard with Docker, persist signing keys, and operate it safely.
+---
+
+SuperGuard is designed to run as your own service. The repository includes a Dockerfile and a Docker Compose setup.
+
+## Docker Compose (recommended starting point)
+
+From the SuperGuard repository root:
+
+```bash
+docker compose up --build --wait
+```
+
+The sample Compose setup includes:
+
+- `sqlserver` (SQL Server 2022)
+- `super-guard` (SuperGuard server)
+- `signing_keys` volume (persists RSA keys)
+- `sqlserver_data` volume (persists database data)
+
+## Ports and health check
+
+By default the server is mapped to host port `8080`:
+
+```text
+http://localhost:8080
+```
+
+Health check endpoint:
+
+```text
+GET /api/super-guard/home/health-check
+```
+
+## Persist signing keys
+
+SuperGuard uses RS256 keys stored in `SigningKeys:Directory` (default `/keys`). Mount this directory as a persistent volume. Losing keys invalidates existing tokens signed by those keys.
+
+## Signing key maintenance CLI
+
+The server image can run key-management commands:
+
+```bash
+docker compose run --rm super-guard keys list
+docker compose run --rm super-guard keys rotate --reason "planned rotation"
+docker compose run --rm super-guard keys revoke <kid> --reason "key compromised"
+```
+
+Emergency revocation (recommended order from the project Compose notes):
+
+1. Revoke the compromised key.
+2. Rotate to create a replacement.
+3. Restart the running server.
+4. List keys to verify.
+
+## Updating
+
+- Pin image versions for production when you publish images.
+- Back up database and signing-key volume before major updates.
+- Let startup apply migrations (automatic), but test upgrades in a safe environment first.
+
+## Production checklist
+
+- Replace all sample secrets.
+- Use strong `ApiKey__Key` and initial admin password.
+- Store secrets in a secret manager/environment, not in source control.
+- Use HTTPS in front of SuperGuard.
+- Persist `/keys` and database data.
+- Configure callback URLs to trusted internal services.
+- Review rate-limit settings for your traffic.
+- Keep one SuperGuard instance per business project.
+
+<Callout type="note" title="Base URL">
+The website/docs deployment base URL is configurable. For no-cost hosting, a Cloudflare Pages `*.pages.dev` domain can be used, but do not hard-code a purchased domain.
+</Callout>

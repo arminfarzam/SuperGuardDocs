@@ -1,0 +1,102 @@
+---
+title: SuperGuard vs Keycloak
+description: A practical comparison to help you decide when SuperGuard is a good fit and when a full IAM platform may be better.
+---
+
+SuperGuard and Keycloak both help with identity and access control, but they are built for different needs.
+
+This comparison is intentionally practical. It does not claim that SuperGuard is better in every case. The right choice depends on your requirements and constraints.
+
+## Quick summary
+
+| Area | SuperGuard | Keycloak |
+| --- | --- | --- |
+| Primary fit | .NET business applications that need app auth/authz in one self-hosted instance | Organizations that need a full IAM/SSO platform across many apps and protocols |
+| Runtime / stack | ASP.NET Core (.NET) server | Java-based IAM platform |
+| Deployment model | One SuperGuard instance per business project (self-hosted) | Central IAM service, usually shared across apps/realms |
+| .NET integration style | Native `SuperGuard.AspNetCore` package with ASP.NET Core policy patterns | General OIDC/SAML integration patterns (adapter/library choices vary) |
+| Authorization model | Roles, permissions, actions; live checks via SuperGuard endpoints | Broad IAM authorization features (realm/client/role models and more) |
+| Protocol / IAM breadth | Focused product scope for app authentication and authorization | Broad IAM capabilities (SSO, federation/broker scenarios, protocol support) |
+| Operational footprint | Focused service + SQL Server + key store | Full IAM platform with its own admin/operational model |
+
+<Callout type="note" title="Fair comparison">
+Keycloak is a mature and widely used IAM platform. SuperGuard is a focused alternative for teams that want a smaller, .NET-native solution for a single business application.
+</Callout>
+
+## When SuperGuard is a good fit
+
+### 1. You are building a .NET / ASP.NET Core application
+
+SuperGuard is built for .NET. The `SuperGuard.AspNetCore` package integrates with familiar ASP.NET Core patterns:
+
+- `AddSuperGuard(...)` for setup
+- JWT bearer validation through JWKS
+- `[Authorize(Roles = "...")]` and policy-based checks like `RequireAuthorization("orders.read")`
+- A typed `ISuperGuardClient` for SuperGuard API calls
+
+This keeps integration close to normal ASP.NET Core development.
+
+### 2. You want one self-hosted instance per business project
+
+SuperGuard is designed to be deployed and managed by the business that owns the application. Each project runs its own instance and its own data store.
+
+This model is useful when you want clear ownership, simple boundaries, and no shared SaaS dependency.
+
+### 3. You need a focused auth/authz feature set
+
+SuperGuard focuses on common application needs:
+
+- User authentication (credentials, OTP, password flows)
+- JWT access tokens and refresh tokens
+- Per-device sessions
+- Roles, permissions, and actions
+- Management panel for operators
+- Docker deployment and environment-based configuration
+
+If you do not need a large IAM suite, this smaller scope can be easier to operate.
+
+### 4. You want explicit permission checks
+
+SuperGuard uses a permission/action model. Your application can protect endpoints with permission names or `permission.action` rules.
+
+The NuGet package performs **live** authorization checks against SuperGuard (not local trust of JWT role claims for these checks). When SuperGuard cannot be reached or returns an invalid checker response, the package fails closed with **503** (not 401/403/200).
+
+### 5. Your business model needs mode-aware behavior
+
+SuperGuard supports three application modes:
+
+- **Standalone** for a single app scope
+- **Company** for company-based business access
+- **Tenant** for tenant-based business access
+
+The API schemas and admin behavior adapt to the selected mode.
+
+## When Keycloak may be a better fit
+
+Keycloak may be the better choice when you need a full IAM platform, for example:
+
+- Central SSO across many applications and teams
+- Broad identity federation and broker scenarios
+- Standard enterprise IAM features and integrations across heterogeneous stacks
+- A mature platform that is already part of your organization’s identity strategy
+
+If your main problem is enterprise-wide identity management, a full IAM platform can be the right tool.
+
+## A practical decision guide
+
+Choose **SuperGuard** when:
+
+- Your main app is ASP.NET Core.
+- You want a self-hosted auth/authz server for one business project.
+- You prefer a focused permission model and simple Docker deployment.
+- You want integration that feels native to .NET.
+
+Choose **Keycloak** when:
+
+- You need a central IAM platform for many applications.
+- You need broad SSO/federation/protocol capabilities beyond a focused app auth server.
+- You have the team and operational capacity for a larger IAM platform.
+
+## Next step
+
+If SuperGuard fits your case, continue with [Getting Started](/docs/getting-started/) and [NuGet Client](/docs/nuget-client/).

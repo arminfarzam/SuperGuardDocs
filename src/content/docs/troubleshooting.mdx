@@ -1,0 +1,71 @@
+---
+title: Troubleshooting
+description: Diagnose common SuperGuard setup, authentication, and integration problems.
+---
+
+## Startup / Docker issues
+
+### Container keeps restarting
+
+- Check SQL Server health and connection string.
+- Check `InitialSuperAdmin__TemporaryPassword` meets password policy (min 8, digit, lower, upper).
+- Check logs: `docker compose logs super-guard`.
+
+### Database connection fails
+
+- Verify `ConnectionStrings__SuperGuard`.
+- In Compose, ensure SQL Server is healthy before SuperGuard starts.
+- For local SQL Server, confirm TLS/trust settings match your environment.
+
+## Authentication issues
+
+### 401 Unauthorized
+
+- Access token missing/expired/invalid.
+- Wrong `Issuer`/`Audience` in client configuration.
+- Signing key mismatch (for example keys lost and tokens still old).
+
+### 400 on login/OTP requests
+
+- Check mode-specific request shape.
+- In Company mode, login/OTP login requires `companyKey`.
+- Tenant mode may require tenant key for specific flows.
+
+### OTP/password reset not delivered
+
+- SuperGuard does not send SMS/email itself.
+- Check `Callbacks` URLs and callback service availability.
+- Callback failures return errors; codes are not exposed in API responses.
+
+## Authorization issues
+
+### 503 from protected endpoints (using NuGet package)
+
+The package fails closed when SuperGuard checker calls fail (timeout, network error, invalid/non-contract response). Check:
+
+- `SuperGuard:BaseUrl` is reachable from the app.
+- `SuperGuard:ApiKey` matches server `ApiKey:Key`.
+- SuperGuard is healthy.
+
+### 403 Forbidden
+
+The user is authenticated but does not have the required role/permission/action.
+
+## Signing key / JWKS issues
+
+- Ensure `/keys` volume is persisted.
+- Check `/.well-known/jwks.json` is reachable.
+- After emergency revoke/rotate, restart SuperGuard server.
+
+## Rate limiting
+
+### 429 Too Many Requests
+
+- Check `RateLimiting` config and endpoint names.
+- Rate limiting is in-memory (single instance). Counters reset on restart.
+
+## Mode issues
+
+### Endpoint returns 404
+
+Some endpoints exist only in specific modes (for example `select-company`, company/tenant routes). Confirm `ApplicationMode`.

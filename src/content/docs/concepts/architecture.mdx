@@ -1,0 +1,67 @@
+---
+title: Architecture
+description: Understand the main parts of SuperGuard and how they connect to your ASP.NET Core application.
+---
+
+SuperGuard is a single deployable server that provides authentication, authorization, and an admin management UI for one business project.
+
+## Main components
+
+| Component | Responsibility |
+| --- | --- |
+| **SuperGuard Server** | ASP.NET Core host. Exposes Minimal API endpoints under `/api/super-guard` and the admin UI as Razor Pages. |
+| **Database** | Stores users, roles, permissions, actions, sessions, refresh tokens, tenants/companies (mode-dependent), and audit data. SQL Server is the configured provider in the project setup. |
+| **Signing key store** | File-based RSA key store used for RS256 JWT signing. Public keys are published through JWKS. |
+| **Admin panel** | Cookie-authenticated Razor Pages UI for operators (Management access). |
+| **Business Project callbacks** | Your own HTTP endpoints that receive OTP/password/verification payloads from SuperGuard. SuperGuard does not send SMS or email itself. |
+
+## How requests flow
+
+### Business user signs in
+
+1. Your business application collects credentials (or starts an OTP flow).
+2. Your application calls SuperGuard auth endpoints (or your backend does).
+3. SuperGuard validates the user and creates a session with tokens (access token + refresh token).
+4. Your application uses the access token as a Bearer token.
+
+### Business app authorizes a request
+
+1. The request reaches your ASP.NET Core app with a SuperGuard JWT.
+2. `SuperGuard.AspNetCore` validates the JWT signature locally using SuperGuard JWKS.
+3. When a policy requires a role/permission/action, the package calls SuperGuard authorization check endpoints with the forwarded JWT and the configured API key.
+4. SuperGuard returns an allow/deny decision based on current data.
+
+<Callout type="note" title="Live authorization decisions">
+The NuGet package does not treat JWT role claims as the source of truth for role/permission checks. It asks SuperGuard for a live decision. Decisions are not cached by the package.
+</Callout>
+
+## API surface
+
+The main API group is:
+
+```text
+/api/super-guard
+```
+
+Examples:
+
+- `/api/super-guard/auth/login`
+- `/api/super-guard/users/`
+- `/api/super-guard/roles/`
+- `/api/super-guard/permissions/`
+- `/api/super-guard/authorization/has-permission`
+- `/api/super-guard/dashboard/summary`
+- `/api/super-guard/history`
+
+The JWKS endpoint is published outside this group:
+
+```text
+/.well-known/jwks.json
+```
+
+## Deployment model
+
+- **One instance per business project**: each consumer project runs and manages its own SuperGuard instance.
+- **Docker-friendly**: the repository includes a multi-stage Dockerfile and Compose setup.
+- **Configuration by environment**: connection string, API key, JWT settings, signing keys, callbacks, rate limits, and application mode are configured through app settings/environment variables.
+- **Automatic migrations**: pending EF Core migrations are applied at startup.

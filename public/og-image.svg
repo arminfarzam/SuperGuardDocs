@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1114"/>
+      <stop offset="100%" stop-color="#132126"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="260" fill="#2dd4bf" fill-opacity="0.07"/>
+  <circle cx="160" cy="560" r="220" fill="#2dd4bf" fill-opacity="0.05"/>
+  <rect x="96" y="96" width="72" height="72" rx="18" fill="url(#g)"/>
+  <path d="M132 114 L150 122 V137 C150 149 143 158 132 162 C121 158 114 149 114 137 V122 Z" fill="#ecfeff" fill-opacity="0.95"/>
+  <path d="M126.5 139.5 L130.5 143.5 L139.5 132.5" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="184" y="146" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700" fill="#e6edf1">SuperGuard</text>
+  <text x="96" y="300" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" fill="#e6edf1">Self-hosted auth for .NET</text>
+  <text x="96" y="372" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#97a6b2">Authentication and authorization server for your own business application.</text>
+  <text x="96" y="430" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#5eead4">Deploy with Docker  •  Integrate with ASP.NET Core  •  Own your instance</text>
+</svg>

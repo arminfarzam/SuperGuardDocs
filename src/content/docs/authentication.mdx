@@ -1,0 +1,105 @@
+---
+title: Authentication
+description: Learn how SuperGuard handles login, OTP, tokens, sessions, and password flows.
+---
+
+SuperGuard provides authentication for your business application and also authenticates admin-panel operators.
+
+## Two auth surfaces
+
+| Surface | How it authenticates | Used by |
+| --- | --- | --- |
+| **Admin panel** | ASP.NET Core Identity cookie | Management UI (Razor Pages) |
+| **Business APIs** | JWT Bearer tokens issued by SuperGuard | Your business application / API clients |
+
+Both use the same SuperGuard identity store.
+
+## Login flows
+
+SuperGuard supports:
+
+- **Credential login** (`POST /api/super-guard/auth/login`)
+- **OTP request** (`POST /api/super-guard/auth/generate-otp`) — returns 204 and delivers OTP through your Business Project callback
+- **OTP login** (`POST /api/super-guard/auth/otp-login`)
+
+### Mode-specific request shapes
+
+<ModeTabs>
+  <ModePanel mode="standalone">
+    <p><strong>Standalone</strong> login/OTP requests do not include company/tenant key fields. There is no company selection step.</p>
+  </ModePanel>
+  <ModePanel mode="company">
+    <p><strong>Company</strong> login and OTP login require <code>companyKey</code>. If the user must select company context (per flow), use <code>POST /api/super-guard/auth/select-company</code> (Company mode only).</p>
+  </ModePanel>
+  <ModePanel mode="tenant">
+    <p><strong>Tenant</strong> login/OTP login can carry an optional <code>tenantKey</code>. Tenant-scoped identifier lookup is applied where configured by the service. Generate-OTP and reset-password flows carry tenant key in Tenant mode.</p>
+  </ModePanel>
+</ModeTabs>
+
+<Callout type="note" title="Source of truth">
+The server registers only the auth schema variant for the configured mode. Use the request shape shown by your running instance/Swagger for that mode.
+</Callout>
+
+## Tokens
+
+Successful authentication returns token responses (shape depends on flow/mode):
+
+- Access token (JWT, RS256)
+- Refresh token
+- Expiration metadata (`expiresIn`, `issuedAt`, `expiresAt`)
+- In Company flows, a company-selection response type may be returned where applicable
+
+### Refresh token
+
+Use:
+
+```http
+POST /api/super-guard/auth/refresh-token
+```
+
+Refresh rotates the refresh token on the same session and preserves tenant context when the original token was tenant-bound.
+
+## Sessions
+
+SuperGuard tracks per-device sessions for JWT/refresh-token flows.
+
+Session endpoints (require Bearer auth):
+
+- `POST /api/super-guard/auth/logout` — revoke current session
+- `POST /api/super-guard/auth/logout-all` — revoke sessions in current scope
+- `POST /api/super-guard/auth/logout-all-companies` — Company mode only
+- `GET /api/super-guard/auth/sessions` — list active sessions (current scope)
+- `DELETE /api/super-guard/auth/sessions/{sessionId}` — revoke one of your sessions
+
+Session data includes device metadata (name/type/user agent/IP/last activity) as available from the request.
+
+## Password and verification
+
+- `POST /api/super-guard/auth/forgot-password` — returns 204; sends reset token via callback (non-enumerating behavior for unknown email where applicable)
+- `POST /api/super-guard/auth/reset-password` — resets password
+- `POST /api/super-guard/auth/change-password` — requires auth
+- Phone/email verification endpoints exist under `/auth/phone-verification/*` and `/auth/email-verification/*` (JWT-protected)
+
+<Callout type="warning" title="No secrets in responses">
+OTP/reset/verification codes are not returned in API responses and are not logged. Delivery happens through configured Business Project callbacks.
+</Callout>
+
+## User info
+
+```http
+GET /api/super-guard/auth/userinfo
+Authorization: Bearer <access-token>
+```
+
+Returns claims-based user info for the current token context. The response is mode-specific and includes Business permissions (not internal IDs for tenant/company in the response contract).
+
+## JWT signing and JWKS
+
+- Access tokens are signed with **RS256**.
+- Public keys are published at:
+
+```text
+GET /.well-known/jwks.json
+```
+
+The `SuperGuard.AspNetCore` package uses this JWKS endpoint to validate tokens locally.

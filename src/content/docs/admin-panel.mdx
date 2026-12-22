@@ -1,0 +1,35 @@
+---
+title: Admin Panel
+description: What the SuperGuard management UI provides and how it changes by mode.
+---
+
+SuperGuard includes a Razor Pages admin panel for Management users.
+
+## Access
+
+- The admin panel uses cookie authentication.
+- Access is controlled by policy-based authorization (Management permissions).
+- The dashboard and pages are shown based on the signed-in user's permissions.
+
+## Main areas
+
+| Area | Purpose |
+| --- | --- |
+| Dashboard | Overview/reporting widgets (users, roles, permissions, recent activity, attention items) |
+| Users | Create/edit/list users, manage activation and role assignments (mode-aware) |
+| Roles | Create/edit/list roles and assign permissions/actions |
+| Permissions | View/create/edit permissions (Management/Business type in UI) |
+| Actions | Manage actions used in permission-action assignments |
+| History | Audit trail list/details and filters |
+| Tenants / Companies | Visible in Tenant/Company mode; hidden in Standalone |
+| Profile | Signed-in user profile and password change |
+
+## Mode behavior
+
+- **Standalone**: hides Company/Tenant navigation and tenant-related fields.
+- **Company**: shows Companies and Company-related user/role flows.
+- **Tenant**: shows Tenants and Tenant-related user/role flows.
+
+<Callout type="note" title="No screenshots in this release">
+The admin panel is evolving. This documentation describes pages and workflows in text and tables to avoid outdated screenshots.
+</Callout>
