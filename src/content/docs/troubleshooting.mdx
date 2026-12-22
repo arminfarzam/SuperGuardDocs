@@ -28,8 +28,8 @@ description: Diagnose common SuperGuard setup, authentication, and integration p
 ### 400 on login/OTP requests
 
 - Check mode-specific request shape.
-- In Company mode, login/OTP login requires `companyKey`.
-- Tenant mode may require tenant key for specific flows.
+- In `MultiCompany` mode, login/OTP login requires `companyKey`.
+- In `MultiTenant` mode, some flows may require `tenantKey`.
 
 ### OTP/password reset not delivered
 

@@ -13,19 +13,23 @@ No. The intended model is one SuperGuard instance per business project.
 
 ## Which application modes are supported?
 
-`Standalone`, `MultiTenant` (Tenant mode), and `MultiCompany` (Company mode).
+`Standalone`, `MultiTenant`, and `MultiCompany`.
 
 ## What is the difference between Management and Business?
 
 Management is for operating the SuperGuard admin panel/instance. Business is for access in your connected application. See [Management vs Business](/docs/concepts/management-vs-business/).
 
+## What do I need for a new SuperGuard instance?
+
+A fresh/empty SQL Server database, persistent storage for signing keys, and the required configuration (connection string, API key, initial admin credentials, and callback/JWT settings as needed). See [Getting Started](/docs/getting-started/) and [Configuration](/docs/configuration/).
+
+## How do I integrate SuperGuard with my ASP.NET Core app?
+
+Install the `SuperGuard.AspNetCore` NuGet package, configure `AddSuperGuard`/`UseSuperGuard` with your SuperGuard URL and API key, then protect endpoints with `[Authorize]` and policies. See [NuGet Client](/docs/nuget-client/).
+
 ## Does SuperGuard send emails or SMS messages?
 
 No. SuperGuard calls configured Business Project callback URLs. Your Business Project handles delivery.
-
-## Where do I change the website colors?
-
-In the docs website source: `src/app/globals.css` (design tokens). See the README in the website project.
 
 ## Does the NuGet package trust JWT role claims for authorization?
 
@@ -34,7 +38,3 @@ For role/permission checks, it performs live checks against SuperGuard and does 
 ## What database is used?
 
 The project is configured for SQL Server (Compose uses SQL Server 2022).
-
-## Are migrations applied automatically?
-
-Yes. Pending migrations are applied at startup for the configured mode.

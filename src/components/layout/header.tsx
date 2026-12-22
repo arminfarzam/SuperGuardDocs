@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Package, X, Shield } from "lucide-react";
+import { Menu, Package, X } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SearchDialog } from "@/components/docs/search-dialog";
-import { GitHubIcon } from "@/components/icons/github";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -35,9 +35,7 @@ export function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/" className="inline-flex items-center gap-2.5 text-foreground no-underline" aria-label="SuperGuard home">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Shield className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <Image src="/superguard-logo.png" alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" priority />
             <span className="text-[1.05rem] font-semibold tracking-tight">SuperGuard</span>
           </Link>
         </div>
@@ -59,16 +57,6 @@ export function Header() {
 
         <div className="hidden items-center gap-2 md:flex">
           <SearchDialog />
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="SuperGuard on GitHub"
-            title="GitHub"
-          >
-            <GitHubIcon className="h-4 w-4" />
-          </a>
           <a
             href={siteConfig.links.nuget}
             target="_blank"
@@ -114,9 +102,6 @@ export function Header() {
               </Link>
             ))}
             <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-              <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
-                <GitHubIcon className="h-4 w-4" /> GitHub
-              </a>
               <a href={siteConfig.links.nuget} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
                 <Package className="h-4 w-4" aria-hidden="true" /> NuGet
               </a>

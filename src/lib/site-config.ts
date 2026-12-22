@@ -5,7 +5,7 @@
  * Central place for site-wide metadata and external links.
  * - Set NEXT_PUBLIC_SITE_URL in the environment for real
  *   canonical/OG/sitemap URLs (e.g. https://your.pages.dev).
- * - GitHub/NuGet links point to the real project resources.
+ * - NuGet link points to the public package resource.
  * =========================================================
  */
 export const siteConfig = {
@@ -16,7 +16,6 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://superguard.pages.dev",
   ogImage: "/og-image.svg",
   links: {
-    github: "https://github.com/arminfarzam/SuperGuard",
     nuget: "https://www.nuget.org/packages/SuperGuard.AspNetCore",
   },
   // Shown in header/footer.

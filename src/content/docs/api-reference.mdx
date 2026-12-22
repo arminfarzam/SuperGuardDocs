@@ -43,10 +43,10 @@ Base: `/api/super-guard/auth`
 | POST | `/forgot-password` | Anonymous | Returns 204; reset token delivered via callback. |
 | POST | `/reset-password` | Anonymous | Resets password. |
 | POST | `/change-password` | JWT | Changes password for current user. |
-| POST | `/select-company` | JWT | Company mode only. |
+| POST | `/select-company` | JWT | `MultiCompany` mode only. |
 | POST | `/logout` | JWT | Revokes current session. |
 | POST | `/logout-all` | JWT | Revokes sessions in current scope. |
-| POST | `/logout-all-companies` | JWT | Company mode only. |
+| POST | `/logout-all-companies` | JWT | `MultiCompany` mode only. |
 | GET | `/sessions` | JWT | Lists active sessions in current scope. |
 | DELETE | `/sessions/{sessionId}` | JWT | Revokes one owned session. |
 | GET | `/userinfo` | JWT | Returns current user info (mode-specific response). |
@@ -75,7 +75,7 @@ Common endpoints:
 | GET | `/{id}/roles` | Get roles (mode-specific). |
 | POST | `/{id}/roles` | Set roles (replace semantics). |
 | DELETE | `/{id}/roles/{roleId}` | Remove role assignment. |
-| GET | `/{id}/companies` | User companies (Company mode relevant). |
+| GET | `/{id}/companies` | User companies (`MultiCompany` mode). |
 
 ## Roles
 
@@ -127,8 +127,8 @@ Returns: `{ "allowed": boolean }`.
 
 Mode-dependent base (API key):
 
-- Tenant mode: `/api/super-guard/tenants`
-- Company mode: `/api/super-guard/companies`
+- `MultiTenant` mode: `/api/super-guard/tenants`
+- `MultiCompany` mode: `/api/super-guard/companies`
 
 | Method | Route | Notes |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ Base: `/api/super-guard/dashboard` (API key)
 | GET | `/accounts-attention` | Locked/unverified/inactive counts. |
 | GET | `/recent-activities` | Recent audit activities. |
 
-Tenant/Company mode may accept an optional scope key query parameter (`tenantKey` / `companyKey`) on dashboard endpoints.
+`MultiTenant`/`MultiCompany` mode may accept an optional scope key query parameter (`tenantKey` / `companyKey`) on dashboard endpoints.
 
 ## History (Audit)
 
@@ -165,7 +165,7 @@ Base: `/api/super-guard/history` (API key)
 | GET | `/actions` | Distinct action names. |
 | GET | `/{id}` | Audit log details. |
 
-Tenant/Company mode accepts optional scope key on list endpoint (`tenantKey` / `companyKey`).
+`MultiTenant`/`MultiCompany` mode accepts an optional scope key on the list endpoint (`tenantKey` / `companyKey`).
 
 ## Error format
 
