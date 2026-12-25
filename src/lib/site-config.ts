@@ -1,3 +1,5 @@
+import { publicPath } from "@/lib/paths";
+
 /**
  * =========================================================
  * SITE CONFIG — EDIT LINKS / BRAND TEXT HERE
@@ -14,7 +16,7 @@ export const siteConfig = {
   description:
     "SuperGuard is a self-hosted authentication and authorization server for .NET applications. Deploy your own instance, manage users, roles, and permissions, and integrate with ASP.NET Core.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://superguard.pages.dev",
-  ogImage: "/og-image.svg",
+  ogImage: publicPath("/og-image.svg"),
   links: {
     nuget: "https://www.nuget.org/packages/SuperGuard.AspNetCore",
   },

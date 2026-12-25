@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { publicPath } from "@/lib/paths";
 import { siteConfig } from "@/lib/site-config";
 
 const docLinks = [
@@ -24,7 +25,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5 text-foreground no-underline">
-              <Image src="/superguard-logo.png" alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
+              <Image src={publicPath("/superguard-logo.png")} alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
               <span className="text-lg font-semibold tracking-tight">SuperGuard</span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Package, X } from "lucide-react";
+import { publicPath } from "@/lib/paths";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -35,7 +36,7 @@ export function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/" className="inline-flex items-center gap-2.5 text-foreground no-underline" aria-label="SuperGuard home">
-            <Image src="/superguard-logo.png" alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" priority />
+            <Image src={publicPath("/superguard-logo.png")} alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" priority />
             <span className="text-[1.05rem] font-semibold tracking-tight">SuperGuard</span>
           </Link>
         </div>
