@@ -11,16 +11,69 @@ SuperGuard includes built-in ASP.NET Core rate limiting (in-memory, single insta
 - Only endpoints listed in `RateLimiting:Endpoints` are limited.
 - Limits are applied per configured dimension (IP, Phone, Email).
 - Exceeding a limit returns **429 Too Many Requests** with ProblemDetails (`RATE_LIMIT_EXCEEDED`) and `Retry-After` when available.
+- Matching is by ASP.NET endpoint **name** (`WithName(...)`), not by URL path.
+
+## Limiter types
+
+SuperGuard supports two limiter types:
+
+| Type | How it behaves | When to use |
+| --- | --- | --- |
+| `FixedWindow` | Counts requests in fixed time windows (resets at window boundary). | Simple limits and predictable windows. |
+| `SlidingWindow` | Uses rolling window segments (`SegmentsPerWindow`) for smoother limiting. | Better protection against bursts near window boundaries. |
+
+`SlidingWindow` uses `SegmentsPerWindow` (for example 6 segments over a 60-second window).
 
 ## Dimensions
 
 | Dimension | Source |
 | --- | --- |
 | IP | `Connection.RemoteIpAddress` (no X-Forwarded-For trust) |
-| Phone | Request body phone/identifier (normalized where applicable) |
-| Email | Request body email/identifier |
+| Phone | Request body `phoneNumber` (or `identifier` when it resolves to a phone). Normalized/hashed for partitioning. |
+| Email | Request body `email` (or `identifier` when it resolves to an email). Normalized/hashed for partitioning. |
 
-## Example
+Notes:
+
+- Phone/email extraction applies to JSON request bodies on POST/PUT/PATCH/DELETE endpoints.
+- Invalid phone/email values are still bucketed deterministically (they cannot bypass limits by being malformed).
+- If a dimension value is not present, that dimension is skipped for that request.
+
+## Endpoint names (for `RateLimiting:Endpoints[].Name`)
+
+Use the endpoint name configured by SuperGuard (`WithName`). Common names:
+
+### Authentication
+
+| Endpoint name | Route (typical) | Notes |
+| --- | --- | --- |
+| `Login` | `POST /api/super-guard/auth/login` | Good candidate for IP + phone/identifier limits. |
+| `GenerateOtp` | `POST /api/super-guard/auth/generate-otp` | OTP generation (callback delivery). |
+| `OtpLogin` | `POST /api/super-guard/auth/otp-login` | OTP login. |
+| `ForgotPassword` | `POST /api/super-guard/auth/forgot-password` | Reset token callback flow. |
+| `ResetPassword` | `POST /api/super-guard/auth/reset-password` | Password reset. |
+| `RefreshToken` | `POST /api/super-guard/auth/refresh-token` | Refresh token rotation. |
+| `ChangePassword` | `POST /api/super-guard/auth/change-password` | Authenticated. |
+| `SelectCompany` | `POST /api/super-guard/auth/select-company` | `MultiCompany` only. |
+| `Logout` | `POST /api/super-guard/auth/logout` | Revoke current session. |
+| `LogoutAll` | `POST /api/super-guard/auth/logout-all` | Revoke scope sessions. |
+| `LogoutAllCompanies` | `POST /api/super-guard/auth/logout-all-companies` | `MultiCompany` only. |
+| `GetSessions` | `GET /api/super-guard/auth/sessions` | List sessions. |
+| `RevokeSession` | `DELETE /api/super-guard/auth/sessions/{sessionId}` | Revoke one session. |
+| `UserInfo` | `GET /api/super-guard/auth/userinfo` | Current user info. |
+| `RequestPhoneVerificationCode` | `POST /api/super-guard/auth/phone-verification/request-code` | Phone verification code request. |
+| `VerifyPhoneNumber` | `POST /api/super-guard/auth/phone-verification/verify-code` | Phone verification. |
+| `RequestEmailVerificationCode` | `POST /api/super-guard/auth/email-verification/request-code` | Email verification code request. |
+| `VerifyEmail` | `POST /api/super-guard/auth/email-verification/verify-code` | Email verification. |
+
+### Other named endpoints (examples)
+
+SuperGuard also names management/API endpoints (for example `GetUsers`, `CreateUser`, `GetRoles`, `CreatePermission`, `GetDashboardSummary`, `GetAuditLogs`, `HasRole`, `HealthCheck`, `Jwks`). You can configure limits for any named endpoint, but auth/verification endpoints are the most common targets.
+
+<Callout type="note" title="Mode-specific endpoint names">
+Some endpoint names exist only in the active mode (for example `SelectCompany`, `LogoutAllCompanies`, Companies/Tenants route variants). Configure names that exist in your deployment.
+</Callout>
+
+## Example (SlidingWindow - recommended for auth)
 
 ```json
 {
@@ -34,13 +87,61 @@ SuperGuard includes built-in ASP.NET Core rate limiting (in-memory, single insta
       "Email": { "Enabled": false, "PermitLimit": 5, "WindowSeconds": 300 }
     },
     "Endpoints": [
-      { "Name": "GenerateOtp", "Phone": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 } },
-      { "Name": "Login", "Phone": { "Enabled": true, "PermitLimit": 5, "WindowSeconds": 300 } },
-      { "Name": "ForgotPassword", "Email": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 } }
+      {
+        "Name": "GenerateOtp",
+        "Phone": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 }
+      },
+      {
+        "Name": "Login",
+        "Phone": { "Enabled": true, "PermitLimit": 5, "WindowSeconds": 300 }
+      },
+      {
+        "Name": "ForgotPassword",
+        "Email": { "Enabled": true, "PermitLimit": 3, "WindowSeconds": 300 }
+      }
     ]
   }
 }
 ```
+
+## Example (FixedWindow)
+
+```json
+{
+  "RateLimiting": {
+    "Enabled": true,
+    "Defaults": {
+      "Type": "FixedWindow",
+      "Ip": { "Enabled": true, "PermitLimit": 60, "WindowSeconds": 60 },
+      "Phone": { "Enabled": false, "PermitLimit": 5, "WindowSeconds": 300 },
+      "Email": { "Enabled": false, "PermitLimit": 5, "WindowSeconds": 300 }
+    },
+    "Endpoints": [
+      {
+        "Name": "Login",
+        "Type": "FixedWindow",
+        "Ip": { "Enabled": true, "PermitLimit": 20, "WindowSeconds": 60 }
+      }
+    ]
+  }
+}
+```
+
+## 429 response
+
+When a limit is exceeded, SuperGuard returns HTTP `429` with ProblemDetails:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Too Many Requests",
+  "status": 429,
+  "detail": "...",
+  "code": "RATE_LIMIT_EXCEEDED"
+}
+```
+
+`Retry-After` is returned when available.
 
 <Callout type="note" title="Deployment note">
 Because limits are in-memory, each instance keeps its own counters. Counters reset on restart.

@@ -14,27 +14,25 @@ This guide shows the basic path to run SuperGuard and integrate it with an ASP.N
 
 ## 1. Run SuperGuard with Docker
 
-SuperGuard ships with a Dockerfile and a `compose.yaml` in the repository. The Compose setup runs SQL Server and SuperGuard together, creates a persistent volume for signing keys, and applies database migrations automatically at startup.
+The quickest way is to use the ready Docker Compose example (uses `ghcr.io/arminfarzam/superguard:latest`):
+
+- Download: [docker-compose.yml](/docker-compose.yml)
+- Guide: [Docker & Deployment](/docs/deployment/)
 
 ```bash
-# From the SuperGuard repository root
-docker compose up --build --wait
+# After downloading and replacing CHANGE_ME_* values
+docker compose up -d
 ```
 
-The sample Compose file exposes SuperGuard on `http://localhost:8080` by default (`SUPERGUARD_HOST_PORT`).
-
-<Callout type="warning" title="Replace sample secrets">
-The repository's Compose file and `appsettings.json` contain development-only placeholder values. Replace them before any real deployment. Do not use sample passwords or API keys in production.
-</Callout>
+The sample Compose file exposes SuperGuard on `http://localhost:8080` by default.
 
 ### Important environment variables
-
-The Compose file wires these values (you can override them with environment variables):
 
 | Variable | Purpose |
 | --- | --- |
 | `MSSQL_SA_PASSWORD` | SQL Server `sa` password (also used by the app connection string). |
 | `SUPERGUARD_API_KEY` | Shared API key for API-key-protected endpoints (`X-API-Key`). |
+| `SUPERGUARD_INITIAL_SUPER_ADMIN_PHONE_NUMBER` | Phone number for the seeded super-admin user (required, canonical E.164). |
 | `SUPERGUARD_INITIAL_SUPER_ADMIN_TEMPORARY_PASSWORD` | Temporary password for the seeded super-admin user. Must satisfy the password policy. |
 | `SUPERGUARD_HOST_PORT` | Host port mapped to the container (default `8080`). |
 | `ApplicationMode` | Application mode: `Standalone`, `MultiTenant`, or `MultiCompany`. |
@@ -61,9 +59,11 @@ curl http://localhost:8080/api/super-guard/home/health-check
 
 On startup, SuperGuard applies pending migrations and seeds initial data. The seeded super-admin account uses a **fixed username**: `admin`.
 
-- The email and temporary password come from `InitialSuperAdmin` configuration (`InitialSuperAdmin__Email`, `InitialSuperAdmin__TemporaryPassword`).
+- The email, phone number, and temporary password come from `InitialSuperAdmin` configuration (`InitialSuperAdmin__Email`, `InitialSuperAdmin__PhoneNumber`, `InitialSuperAdmin__TemporaryPassword`).
 - The username is not configurable.
+- The phone number must be a valid canonical E.164 value (for example `+15555550100`).
 - The temporary password must satisfy the Identity password policy (minimum 8 characters, with digit, lowercase, and uppercase).
+- Email and phone number are confirmed on initial seed (creation-only).
 
 <Callout type="important" title="Temporary password">
 Set a strong `InitialSuperAdmin__TemporaryPassword` before first startup. The seeded admin can sign in and then change the password through the normal password flow.
@@ -130,5 +130,5 @@ See the full guide: [NuGet Client](/docs/nuget-client/).
 - Prepare for production: [Docker & Deployment](/docs/deployment/)
 
 <Callout type="tip" title="Common first-run issues">
-If startup fails, check the database connection string, SQL Server readiness, and the initial admin password policy. See [Troubleshooting](/docs/troubleshooting/).
+If startup fails, check the database connection string, SQL Server readiness, and the initial admin password/phone-number configuration. See [Troubleshooting](/docs/troubleshooting/).
 </Callout>

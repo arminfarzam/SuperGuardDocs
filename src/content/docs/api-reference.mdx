@@ -9,6 +9,10 @@ SuperGuard exposes Minimal API endpoints under:
 /api/super-guard
 ```
 
+<Callout type="note" title="Mode-specific routes and schemas">
+The server registers only the endpoint/schema variant for the configured mode. Some routes exist only in `MultiTenant` or `MultiCompany` (for example `/tenants` vs `/companies`, `select-company`, `logout-all-companies`). Use Swagger from your running instance for the exact request/response schema.
+</Callout>
+
 ## Authentication rules
 
 | Endpoint group | Auth |
@@ -18,11 +22,7 @@ SuperGuard exposes Minimal API endpoints under:
 | Users / Roles / Permissions / Dashboard / History | `X-API-Key` (machine-to-machine) |
 | Tenants or Companies | `X-API-Key` (mode-dependent) |
 | Authorization checks | JWT Bearer + `X-API-Key` |
-| Actions | JWT Bearer (see server behavior/policy) |
-
-<Callout type="note" title="Mode-specific routes">
-Some routes/schemas exist only in specific modes (for example Companies vs Tenants, select-company, and per-mode user/role/auth schemas). The server registers only the active mode variant.
-</Callout>
+| Actions | JWT Bearer |
 
 ## Health
 
@@ -37,10 +37,10 @@ Base: `/api/super-guard/auth`
 | Method | Route | Auth | Notes |
 | --- | --- | --- | --- |
 | POST | `/login` | Anonymous | Mode-specific request schema. |
-| POST | `/generate-otp` | Anonymous | Returns 204; OTP delivered via callback. |
+| POST | `/generate-otp` | Anonymous | Returns `204`; OTP delivered via callback. |
 | POST | `/otp-login` | Anonymous | Mode-specific request schema. |
 | POST | `/refresh-token` | Anonymous | Rotates refresh token. |
-| POST | `/forgot-password` | Anonymous | Returns 204; reset token delivered via callback. |
+| POST | `/forgot-password` | Anonymous | Returns `204`; reset token delivered via callback. |
 | POST | `/reset-password` | Anonymous | Resets password. |
 | POST | `/change-password` | JWT | Changes password for current user. |
 | POST | `/select-company` | JWT | `MultiCompany` mode only. |
@@ -50,24 +50,34 @@ Base: `/api/super-guard/auth`
 | GET | `/sessions` | JWT | Lists active sessions in current scope. |
 | DELETE | `/sessions/{sessionId}` | JWT | Revokes one owned session. |
 | GET | `/userinfo` | JWT | Returns current user info (mode-specific response). |
-| POST | `/phone-verification/*` | JWT | Phone verification request/verify flow. |
-| POST | `/email-verification/*` | JWT | Email verification request/verify flow. |
+| POST | `/phone-verification/request-code` | JWT | Requests phone verification code (callback delivery). |
+| POST | `/phone-verification/verify-code` | JWT | Verifies phone code. |
+| POST | `/email-verification/request-code` | JWT | Requests email verification code (callback delivery). |
+| POST | `/email-verification/verify-code` | JWT | Verifies email code. |
+
+### Example: login
+
+```bash
+curl -X POST "http://localhost:8080/api/super-guard/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"identifier":"admin","password":"CHANGE_ME_STRONG_TEMP_PASSWORD"}'
+```
 
 ## Users
 
 Base: `/api/super-guard/users` (API key)
 
-Common endpoints:
+Common endpoints (mode-specific request/response schemas apply where noted):
 
 | Method | Route | Notes |
 | --- | --- | --- |
-| GET | `/` | Paged list (mode-specific response). Supports paging/filter params including `excludeUserId` where applicable. |
+| GET | `/` | Paged list (mode-specific response). |
 | GET | `/lookup` | Lightweight lookup. |
 | GET | `/check-username-availability` | Mode-specific query params. |
 | GET | `/{id}` | Get by id (mode-specific response). |
 | POST | `/` | Create (mode-specific body). |
 | PUT | `/{id}` | Update (mode-specific body). |
-| DELETE | `/{id}` | Delete/deactivate flow per implementation (see response codes). |
+| DELETE | `/{id}` | Delete user. |
 | POST | `/{id}/activate` | Activate user. |
 | POST | `/{id}/deactivate` | Deactivate user. |
 | POST | `/{id}/unlock` | Unlock user. |
@@ -98,18 +108,27 @@ Business-permission API (Management permission IDs/names are not exposed through
 
 | Method | Route | Notes |
 | --- | --- | --- |
-| GET | `/` | Paged list. |
+| GET | `/` | Paged list (Business permissions). |
 | GET | `/{id}` | Get by id. |
 | GET | `/by-name/{name}` | Get by name. |
-| POST | `/` | Create permission. |
-| PUT | `/{id}` | Update permission. |
+| POST | `/` | Create permission (Business type; `Type` is not client-selectable via API). |
+| PUT | `/{id}` | Update permission (Business type; `Type` is not client-selectable via API). |
 | DELETE | `/{id}` | Delete permission. |
 
 ## Actions
 
 Base: `/api/super-guard/actions` (JWT auth)
 
-Supports action management endpoints (list/get/create/update/delete) used by permission/action modeling.
+Action management endpoints used by permission/action modeling.
+
+| Method | Route | Notes |
+| --- | --- | --- |
+| GET | `/` | Paged list. |
+| GET | `/{id}` | Get by id. |
+| GET | `/by-name/{name}` | Get by name. |
+| POST | `/` | Create action. |
+| PUT | `/{id}` | Update action. |
+| DELETE | `/{id}` | Delete action. |
 
 ## Authorization checks
 
@@ -117,11 +136,17 @@ Base: `/api/super-guard/authorization` (JWT + API key)
 
 | Method | Route | Query params |
 | --- | --- | --- |
-| GET | `/has-role` | `roleNames` (comma-separated) |
+| GET | `/has-role` | `roleNames` (comma-separated, any-of) |
 | GET | `/has-permission` | `permissionName` |
 | GET | `/has-permission-action` | `permissionName`, `actionName` |
 
 Returns: `{ "allowed": boolean }`.
+
+```bash
+curl -H "Authorization: Bearer <access-token>" \
+     -H "X-API-Key: <your-api-key>" \
+     "http://localhost:8080/api/super-guard/authorization/has-permission-action?permissionName=orders&actionName=read"
+```
 
 ## Tenants / Companies
 
@@ -170,3 +195,13 @@ Base: `/api/super-guard/history` (API key)
 ## Error format
 
 Errors use RFC 7807 ProblemDetails (with `code` extension for business errors). Common statuses include 400, 401, 403, 404, 409, 429, and 500 (or 503 from client-side fail-closed checks in the NuGet package).
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Validation failed.",
+  "code": "SOME_ERROR_CODE"
+}
+```

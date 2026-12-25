@@ -1,0 +1,73 @@
+---
+title: Localization
+description: Localized API error responses and Accept-Language behavior in SuperGuard.
+---
+
+SuperGuard localizes **API error responses** (business/identity validation and authorization-related API errors) using the `Accept-Language` request header.
+
+## Supported cultures
+
+| Culture | Notes |
+| --- | --- |
+| `en` | Default. Used when no supported culture is requested. |
+| `fa-IR` | Persian (Iran). |
+
+If the requested culture is not supported, SuperGuard falls back to English.
+
+## How culture is selected
+
+- Culture is selected from the `Accept-Language` HTTP header.
+- Only the `Accept-Language` provider is used (no query-string/cookie culture override).
+- The culture is applied before exception handling so localized ProblemDetails responses use the selected culture.
+
+## What is localized
+
+Localized (API-facing):
+
+- Business exception messages returned as RFC 7807 ProblemDetails (`code` + localized `title`/`detail`)
+- Identity-generated error messages surfaced through SuperGuard error handling (where mapped)
+
+Not localized by this mechanism:
+
+- Razor admin panel UI text
+- FluentValidation `WithMessage` texts
+- Some startup/domain guard messages (fail-fast/internal)
+
+## Example
+
+Request an error response in Persian:
+
+```bash
+curl -i \
+  -H "Accept-Language: fa-IR" \
+  -H "Content-Type: application/json" \
+  -X POST "http://localhost:8080/api/super-guard/auth/login" \
+  -d '{"identifier":"admin","password":"wrong-password"}'
+```
+
+Request English explicitly:
+
+```bash
+curl -i \
+  -H "Accept-Language: en" \
+  -H "Content-Type: application/json" \
+  -X POST "http://localhost:8080/api/super-guard/auth/login" \
+  -d '{"identifier":"admin","password":"wrong-password"}'
+```
+
+Example ProblemDetails shape (fields vary by error):
+
+```json
+{
+  "type": "about:blank",
+  "title": "...localized title...",
+  "status": 400,
+  "detail": "...localized detail...",
+  "code": "SOME_ERROR_CODE",
+  "instance": "/api/super-guard/..."
+}
+```
+
+<Callout type="note" title="API only">
+Localization applies to API error responses. The SuperGuard admin panel UI is not a localized end-user UI in the same way.
+</Callout>

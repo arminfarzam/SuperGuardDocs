@@ -9,10 +9,10 @@ SuperGuard is a single deployable server that provides authentication, authoriza
 
 | Component | Responsibility |
 | --- | --- |
-| **SuperGuard Server** | ASP.NET Core host. Exposes Minimal API endpoints under `/api/super-guard` and the admin UI as Razor Pages. |
+| **SuperGuard Server** | ASP.NET Core host. Exposes Minimal API endpoints under `/api/super-guard` and the admin UI. |
 | **Database** | Stores users, roles, permissions, actions, sessions, refresh tokens, tenants/companies (mode-dependent), and audit data. SQL Server is the configured provider in the project setup. |
 | **Signing key store** | File-based RSA key store used for RS256 JWT signing. Public keys are published through JWKS. |
-| **Admin panel** | Cookie-authenticated Razor Pages UI for operators (Management access). |
+| **Admin panel** | Cookie-authenticated admin UI for operators (Management access). |
 | **Business Project callbacks** | Your own HTTP endpoints that receive OTP/password/verification payloads from SuperGuard. SuperGuard does not send SMS or email itself. |
 
 ## How requests flow

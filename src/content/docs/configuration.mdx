@@ -46,16 +46,33 @@ Use env var `ApiKey__Key` in real deployments.
 
 ## Initial super-admin
 
+The super-admin username is fixed to `admin` (not configurable). The initial super-admin is seeded on first startup (creation-only).
+
 | Key | Purpose | Notes |
 | --- | --- | --- |
-| `InitialSuperAdmin:Email` | Seeded super-admin email | Required for seeding |
-| `InitialSuperAdmin:TemporaryPassword` | Seeded super-admin temporary password | Must satisfy password policy (min 8, digit, lower, upper) |
-
-The super-admin username is fixed to `admin` (not configurable).
+| `InitialSuperAdmin:Email` | Seeded super-admin email | Required. Confirmed on creation. |
+| `InitialSuperAdmin:PhoneNumber` | Seeded super-admin phone number | Required. Canonical E.164 (for example `+15555550100`). Confirmed on creation. |
+| `InitialSuperAdmin:TemporaryPassword` | Seeded super-admin temporary password | Required. Must satisfy password policy (min 8, digit, lower, upper). |
 
 ## Callbacks
 
-SuperGuard calls your Business Project for OTP/password/verification delivery. It does not send SMS/email itself.
+SuperGuard **does not send SMS or email itself**. For OTP, password reset, phone verification, and email verification flows, SuperGuard calls your Business Project callback endpoints and delivers the code/token payload to them. Your Business Project is responsible for sending the actual SMS/email.
+
+### How callbacks work
+
+1. A SuperGuard auth/verification flow generates a code/token.
+2. SuperGuard POSTs the payload to the configured callback URL.
+3. SuperGuard authenticates the callback request with the same shared `X-API-Key` (`ApiKey:Key`).
+4. Your Business Project sends the SMS/email and returns a success HTTP response.
+
+Important behavior:
+
+- **No secrets in SuperGuard responses/logs:** OTP/reset/verification codes are not returned by SuperGuard API responses.
+- **Missing/empty callback URL:** that callback is considered not configured; invoking the related flow fails with a callback configuration error.
+- **Timeout/failure:** callback delivery failures (timeout/network/non-success response) fail the flow.
+- **No automatic retries:** SuperGuard does not retry callback delivery (to avoid duplicate SMS/email side effects).
+
+### Callback settings
 
 | Key | Purpose |
 | --- | --- |
@@ -65,7 +82,24 @@ SuperGuard calls your Business Project for OTP/password/verification delivery. I
 | `Callbacks:PostEmailVerificationUrl` | Email verification callback URL |
 | `Callbacks:TimeoutSeconds` | Callback timeout (seconds) |
 
-An empty/missing URL means that callback is not configured; invoking that flow fails with a callback configuration error.
+### Example (callback config)
+
+```json
+{
+  "ApiKey": { "Key": "CHANGE_ME_STRONG_API_KEY" },
+  "Callbacks": {
+    "PostOtpUrl": "https://your-business-project.internal/superguard/callbacks/otp",
+    "PostPasswordResetUrl": "https://your-business-project.internal/superguard/callbacks/password-reset",
+    "PostPhoneNumberValidationUrl": "https://your-business-project.internal/superguard/callbacks/phone-verification",
+    "PostEmailVerificationUrl": "https://your-business-project.internal/superguard/callbacks/email-verification",
+    "TimeoutSeconds": 10
+  }
+}
+```
+
+<Callout type="note" title="Business Project responsibility">
+Create and secure these callback endpoints in your Business Project. They should validate the incoming `X-API-Key` and send the message using your SMS/email provider.
+</Callout>
 
 ## Token lifetimes (one-time codes/tokens)
 
@@ -88,6 +122,10 @@ Rate limiting is in-memory and config-driven. Only endpoints listed under `RateL
 
 See [Rate Limiting](/docs/security/rate-limiting/) for details.
 
+## Localization
+
+SuperGuard localizes API error responses for supported cultures (`en`, `fa-IR`) using the `Accept-Language` header. See [Localization](/docs/configuration/localization/).
+
 ## Example (environment variables)
 
 ```bash
@@ -100,5 +138,6 @@ Jwt__RefreshTokenLifetimeDays=7
 SigningKeys__Directory=/keys
 ApiKey__Key=<strong-random-key>
 InitialSuperAdmin__Email=admin@example.com
+InitialSuperAdmin__PhoneNumber=+15555550100
 InitialSuperAdmin__TemporaryPassword=<strong-temporary-password>
 ```

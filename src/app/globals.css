@@ -171,6 +171,16 @@ body {
 .prose-docs p { color: var(--foreground); }
 .prose-docs a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .prose-docs a:hover { color: var(--accent); }
+.prose-docs :is(h1, h2, h3, h4) a,
+.prose-docs a.anchor-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+.prose-docs :is(h1, h2, h3, h4) a:hover,
+.prose-docs a.anchor-link:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
 .prose-docs strong { color: var(--foreground); font-weight: 650; }
 .prose-docs ul, .prose-docs ol { padding-left: 1.5em; }
 .prose-docs ul { list-style: disc; }
