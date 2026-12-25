@@ -32,7 +32,7 @@ export function Footer() {
               Deploy your own instance, keep control of your data, and integrate with ASP.NET Core.
             </p>
             <p className="mt-4 text-xs text-muted-foreground">
-              Built for .NET. Not a SaaS. Not a shared service.
+              Built for .NET. Not a shared service.
             </p>
           </div>
 

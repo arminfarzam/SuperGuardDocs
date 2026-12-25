@@ -5,20 +5,20 @@ description: Learn what SuperGuard is, how it works, and how to integrate it int
 
 SuperGuard is a self-hosted authentication and authorization server for .NET applications. You deploy your own instance, connect it to your own database, and integrate it with your ASP.NET Core application.
 
-It is designed for one business project per SuperGuard instance. It is **not** a SaaS product and not a shared hosted service.
+It is designed for one business project per SuperGuard instance. It is not a shared hosted service.
 
 ## What SuperGuard provides
 
 - **Authentication**: credential login, OTP login, JWT access tokens, refresh tokens, per-device sessions, password and verification flows.
 - **Authorization**: roles, permissions, and actions, evaluated by SuperGuard and usable from ASP.NET Core policy-based authorization.
-- **Administration**: a Razor Pages management panel for operators to manage users, roles, permissions, actions, and (when enabled by mode) companies or tenants.
+- **Administration**: an admin panel for operators to manage users, roles, permissions, actions, and (when enabled by mode) companies or tenants.
 - **Integration tools**: a Docker deployment model and the `SuperGuard.AspNetCore` NuGet package.
 
 ## Core concepts
 
 Before you start, it helps to know these terms:
 
-- **Application mode**: SuperGuard runs in one mode: `Standalone`, `Company`, or `Tenant`. The mode affects routes, request shapes, and behavior.
+- **Application mode**: SuperGuard runs in one mode: `Standalone`, `MultiTenant`, or `MultiCompany`. The mode affects routes, request shapes, and behavior.
 - **Management access**: users, roles, and permissions used to operate the SuperGuard management panel and the SuperGuard instance itself.
 - **Business access**: users, roles, and permissions used by your connected business application.
 
@@ -41,5 +41,5 @@ A typical setup looks like this:
 - **Looking for endpoint details?** See the [API Reference](/docs/api-reference/).
 
 <Callout type="note" title="Mode-aware documentation">
-SuperGuard behavior changes by mode. When a page has mode-specific details, it labels them clearly for Standalone, Company, or Tenant.
+SuperGuard behavior changes by mode. When a page has mode-specific details, it labels them clearly for Standalone, MultiTenant, or MultiCompany.
 </Callout>
