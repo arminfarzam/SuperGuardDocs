@@ -9,6 +9,8 @@ description: Diagnose common SuperGuard setup, authentication, and integration p
 
 - Check SQL Server health and connection string.
 - Check `InitialSuperAdmin__TemporaryPassword` meets password policy (min 8, digit, lower, upper).
+- Check `InitialSuperAdmin__PhoneNumber` is set and is a valid canonical E.164 value (for example `+15555550100`).
+- Check `InitialSuperAdmin__Email` is set.
 - Check logs: `docker compose logs super-guard`.
 
 ### Database connection fails
@@ -28,8 +30,8 @@ description: Diagnose common SuperGuard setup, authentication, and integration p
 ### 400 on login/OTP requests
 
 - Check mode-specific request shape.
-- In Company mode, login/OTP login requires `companyKey`.
-- Tenant mode may require tenant key for specific flows.
+- In `MultiCompany` mode, login/OTP login requires `companyKey`.
+- In `MultiTenant` mode, some flows may require `tenantKey`.
 
 ### OTP/password reset not delivered
 

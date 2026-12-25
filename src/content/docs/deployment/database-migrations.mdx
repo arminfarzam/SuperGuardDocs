@@ -1,43 +1,23 @@
 ---
 title: Database & Migrations
-description: How SuperGuard applies EF Core migrations and how to handle upgrades.
+description: What you need to know about the SuperGuard database for a new instance.
 ---
 
-SuperGuard uses Entity Framework Core migrations. Migration sets are mode-specific.
+SuperGuard uses a SQL Server database.
 
-## Automatic startup migration
+## New instance requirement
 
-On startup, SuperGuard applies pending migrations for the configured mode, then runs seeders (initial super admin and permission seeds).
-
-This means a fresh database can be created, migrated, and seeded in one run.
-
-## Mode-specific migrations
-
-The project keeps separate migration sets:
-
-- `Migrations/Standalone`
-- `Migrations/TenantCompany` (shared by Tenant and Company)
-
-It also uses mode-specific migration history tables.
+For any new SuperGuard instance, use a fresh/empty SQL Server database.
 
 <Callout type="warning" title="Switching modes">
-Use a fresh/empty database when switching application modes.
+If you need to change the application mode (`Standalone`, `MultiTenant`, or `MultiCompany`), use a fresh/empty database. Do not switch modes on an existing populated database.
 </Callout>
 
-## Manual EF Core commands (development)
+## Backups
 
-For development/source workflows, use `dotnet ef` with the server as startup project and pass the mode:
-
-```powershell
-$env:ConnectionStrings__SuperGuard='Server=(localdb)\MSSQLLocalDB;Database=SuperGuard;Trusted_Connection=True;TrustServerCertificate=True'
-dotnet ef database update --project src/SuperGuard.Infrastructure --startup-project src/SuperGuard.Server --context SuperGuardDbContext -- --application-mode Standalone
-```
-
-## Backup and restore
-
-Before upgrades:
+Before upgrades or maintenance:
 
 - Back up the SQL Server database.
-- Back up the signing-key volume (`/keys`).
+- Back up the signing-key volume/directory used by SuperGuard.
 
-Restoring the database without the matching signing keys can affect token validation for existing tokens.
+Restoring a database without the matching signing keys can affect validation of existing tokens.

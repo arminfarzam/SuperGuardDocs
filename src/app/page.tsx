@@ -18,7 +18,6 @@ import {
   Workflow,
 } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
-import { GitHubIcon } from "@/components/icons/github";
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
@@ -67,7 +66,7 @@ const capabilityGroups = [
   {
     icon: Boxes,
     title: "Mode-aware model",
-    text: "Run in Standalone, Company, or Tenant mode. The same product adapts to different business structures.",
+    text: "Run in Standalone, MultiTenant, or MultiCompany mode. The same product adapts to different business structures.",
   },
   {
     icon: Container,
@@ -85,20 +84,20 @@ const modes = [
   {
     name: "Standalone",
     description:
-      "For a single application without Company or Tenant separation. Users and roles are managed in one scope.",
-    points: ["No Company/Tenant context", "Simple setup", "Good default for one app"],
+      "For a single application without company or tenant separation. Users and roles are managed in one scope.",
+    points: ["No company/tenant context", "Simple setup", "Good default for one app"],
   },
   {
-    name: "Company",
+    name: "MultiTenant",
     description:
-      "For business applications that organize users by Company. Company context is part of authentication and management flows.",
-    points: ["Company-aware users and roles", "Company selection flow when needed", "Company-scoped administration"],
-  },
-  {
-    name: "Tenant",
-    description:
-      "For business applications that organize users by Tenant. Tenant context is part of authentication and management flows.",
+      "For business applications that organize users by tenant. Tenant context is part of authentication and management flows.",
     points: ["Tenant-aware users and roles", "Tenant-scoped access", "Tenant-scoped administration"],
+  },
+  {
+    name: "MultiCompany",
+    description:
+      "For business applications that organize users by company. Company context is part of authentication and management flows.",
+    points: ["Company-aware users and roles", "Company selection flow when needed", "Company-scoped administration"],
   },
 ];
 
@@ -136,16 +135,15 @@ export default function HomePage() {
                   Read the docs <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={siteConfig.links.github}
+                  href={siteConfig.links.nuget}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
-                  <GitHubIcon className="h-4 w-4" /> View on GitHub
+                  <Package className="h-4 w-4" aria-hidden="true" /> View on NuGet
                 </a>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />Not a SaaS</span>
                 <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />One instance per project</span>
                 <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />Built for ASP.NET Core</span>
               </div>
@@ -311,7 +309,7 @@ app.MapGet("/orders", () => Results.Ok())
           <SectionHeading
             eyebrow="Application modes"
             title="One product, three deployment modes"
-            description="SuperGuard supports Standalone, Company, and Tenant modes. The selected mode affects terminology, available routes, request shapes, and user/role behavior. The documentation explains each mode separately where it matters."
+            description="SuperGuard supports Standalone, MultiTenant, and MultiCompany modes. The selected mode affects terminology, available routes, request shapes, and user/role behavior. The documentation explains each mode separately where it matters."
             align="center"
           />
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
@@ -401,7 +399,7 @@ docker compose run --rm super-guard keys list`}</code></pre>
                   "One self-hosted instance per business project, with Docker-based setup.",
                   "Focused access model: users, roles, permissions, actions, sessions, and tokens.",
                   "Live permission checks by SuperGuard, with fail-closed behavior on outages.",
-                  "Mode-aware design for Standalone, Company, and Tenant applications.",
+                  "Mode-aware design for Standalone, MultiTenant, and MultiCompany applications.",
                 ].map((p) => (
                   <li key={p} className="flex gap-3 text-sm leading-7 text-muted-foreground">
                     <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -485,8 +483,8 @@ docker compose run --rm super-guard keys list`}</code></pre>
               <Link href="/docs/getting-started/" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-92">
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted">
-                <GitHubIcon className="h-4 w-4" /> GitHub
+              <a href={siteConfig.links.nuget} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted">
+                <Package className="h-4 w-4" aria-hidden="true" /> View on NuGet
               </a>
             </div>
           </div>

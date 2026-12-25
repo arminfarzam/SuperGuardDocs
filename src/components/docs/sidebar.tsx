@@ -23,12 +23,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <div key={section.title}>
             <button
               type="button"
-              className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground"
+              className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs font-semibold uppercase leading-5 tracking-[0.08em] text-muted-foreground hover:text-foreground"
               onClick={() => setOpen((p) => ({ ...p, [section.title]: !isOpen }))}
               aria-expanded={isOpen}
             >
               <span>{section.title}</span>
-              <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !isOpen && "-rotate-90")} aria-hidden="true" />
+              <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", !isOpen && "-rotate-90")} aria-hidden="true" />
             </button>
             {isOpen && (
               <ul className="mt-1 space-y-0.5">

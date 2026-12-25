@@ -1,0 +1,96 @@
+# SuperGuard Docker Compose example (copy/download and adjust values)
+# Image: ghcr.io/arminfarzam/superguard:latest
+# Do NOT commit real secrets. Replace placeholder values before use.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: superguard-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "CHANGE_ME_STRONG_SQL_PASSWORD"
+    # Do not publish 1433 to the host. SuperGuard connects over Docker's internal network.
+    # If you need host access for debugging, bind to localhost only: "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  super-guard:
+    image: ghcr.io/arminfarzam/superguard:latest
+    container_name: superguard
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ApplicationMode: "Standalone" # Standalone | MultiTenant | MultiCompany
+
+      # Database
+      ConnectionStrings__SuperGuard: "Server=sqlserver,1433;Database=SuperGuard;User Id=sa;Password=CHANGE_ME_STRONG_SQL_PASSWORD;TrustServerCertificate=True;Encrypt=False"
+
+      # JWT
+      Jwt__Issuer: "SuperGuard"
+      Jwt__Audience: "SuperGuard.Api"
+      Jwt__AccessTokenLifetimeMinutes: "15"
+      Jwt__RefreshTokenLifetimeDays: "7"
+      Jwt__ClockSkewSeconds: "300"
+
+      # Signing keys (persisted volume)
+      SigningKeys__Directory: "/keys"
+      SigningKeys__KeySizeBits: "2048"
+      SigningKeys__JwksCacheSeconds: "60"
+
+      # API key for X-API-Key protected endpoints
+      ApiKey__Key: "CHANGE_ME_STRONG_API_KEY"
+
+      # Initial super-admin (seeded on first startup; creation-only)
+      InitialSuperAdmin__Email: "admin@example.com"
+      InitialSuperAdmin__PhoneNumber: "+15555550100" # required, canonical E.164
+      InitialSuperAdmin__TemporaryPassword: "CHANGE_ME_STRONG_TEMP_PASSWORD" # min 8, digit, lower, upper
+
+      # Callbacks (SuperGuard POSTs to your Business Project; SuperGuard does not send SMS/email)
+      Callbacks__PostOtpUrl: "https://your-business-project.example.com/superguard/callbacks/otp"
+      Callbacks__PostPasswordResetUrl: "https://your-business-project.example.com/superguard/callbacks/password-reset"
+      Callbacks__PostPhoneNumberValidationUrl: "https://your-business-project.example.com/superguard/callbacks/phone-verification"
+      Callbacks__PostEmailVerificationUrl: "https://your-business-project.example.com/superguard/callbacks/email-verification"
+      Callbacks__TimeoutSeconds: "10"
+
+      # One-time token/code lifetimes
+      TokenLifetimes__OtpLoginMinutes: "5"
+      TokenLifetimes__PhoneVerificationMinutes: "5"
+      TokenLifetimes__EmailVerificationMinutes: "5"
+      TokenLifetimes__PasswordResetMinutes: "30"
+
+      # Rate limiting (optional; example values)
+      RateLimiting__Enabled: "true"
+      RateLimiting__Defaults__Type: "SlidingWindow"
+      RateLimiting__Defaults__SegmentsPerWindow: "6"
+      RateLimiting__Defaults__Ip__Enabled: "true"
+      RateLimiting__Defaults__Ip__PermitLimit: "100"
+      RateLimiting__Defaults__Ip__WindowSeconds: "60"
+      RateLimiting__Defaults__Phone__Enabled: "false"
+      RateLimiting__Defaults__Phone__PermitLimit: "5"
+      RateLimiting__Defaults__Phone__WindowSeconds: "300"
+      RateLimiting__Defaults__Email__Enabled: "false"
+      RateLimiting__Defaults__Email__PermitLimit: "5"
+      RateLimiting__Defaults__Email__WindowSeconds: "300"
+
+    ports:
+      - "8080:8080"
+    volumes:
+      - signing_keys:/keys
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/super-guard/home/health-check"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  sqlserver_data:
+  signing_keys:

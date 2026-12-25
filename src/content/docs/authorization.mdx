@@ -13,15 +13,78 @@ SuperGuard authorization is based on roles, permissions, and actions.
 
 A role can receive:
 
-- a permission with a specific action (for example `orders` + `read`)
-- a permission without an action (permission-only)
+- a **permission with a specific action** (for example `orders` + `read`)
+- a **permission without an action** (permission-only)
+- no permissions at all (role-only setup)
+
+## Permission-only vs action-based permissions
+
+SuperGuard supports both styles. You can keep it simple or model fine-grained actions.
+
+### Permission-only (simple)
+
+Assign permission `orders` to a role with **no action**.
+
+- Meaning: the role has access to the `orders` permission.
+- Good for: simple apps where one permission per feature is enough.
+
+### Action-based (fine-grained)
+
+Assign permission `orders` with action `read`, and/or `create`, `update`, `delete`.
+
+- Meaning: the role has specific operation(s) on that permission.
+- Good for: APIs where read/write/delete access must differ.
+
+### How checks behave
+
+| Check | What it requires |
+| --- | --- |
+| `has-permission?permissionName=orders` | A **permission-only** grant for `orders` (`ActionId` is null). |
+| `has-permission-action?permissionName=orders&actionName=read` | Either a permission-only `orders` grant OR a matching `orders + read` action grant. |
+
+<Callout type="note" title="Practical result">
+If you want one grant to satisfy all action checks for a resource, use a permission-only grant. If you want separate read/write control, use action-based grants.
+</Callout>
+
+### Example
+
+Role `order-reader` (action-based):
+
+- `orders` + `read`
+
+Role `order-admin` (permission-only):
+
+- `orders` (no action)
+
+Then:
+
+- `orders.read` check: allowed for both roles
+- `orders.delete` check: allowed for `order-admin` (permission-only grant), denied for `order-reader` unless `orders.delete` was assigned
+
+## Role-only authorization (no permissions required)
+
+SuperGuard also supports **role-only** authorization. You do not have to create permissions/actions if your project is simple.
+
+Use role checks when access is based on membership in a role (for example `admin`, `manager`).
+
+```http
+GET /api/super-guard/authorization/has-role?roleNames=admin,manager
+```
+
+Response:
+
+```json
+{ "allowed": true }
+```
+
+`roleNames` is comma-separated (any-of match).
 
 ## Permission types
 
 SuperGuard uses two permission types:
 
-- **Management** — for SuperGuard admin panel access
-- **Business** — for your connected business application
+- **Management** - for SuperGuard admin panel access
+- **Business** - for your connected business application
 
 The permissions API is intended for Business permissions. Management permissions are seeded for the admin panel and are not exposed through the same API surface.
 
@@ -29,10 +92,22 @@ The permissions API is intended for Business permissions. Management permissions
 
 SuperGuard exposes authorization check endpoints (require JWT + `X-API-Key`):
 
-```http
-GET /api/super-guard/authorization/has-role?roleNames=admin,manager
-GET /api/super-guard/authorization/has-permission?permissionName=orders
-GET /api/super-guard/authorization/has-permission-action?permissionName=orders&actionName=read
+```bash
+curl -H "Authorization: Bearer <access-token>" \
+     -H "X-API-Key: <your-api-key>" \
+     "https://your-superguard-host/api/super-guard/authorization/has-role?roleNames=admin,manager"
+```
+
+```bash
+curl -H "Authorization: Bearer <access-token>" \
+     -H "X-API-Key: <your-api-key>" \
+     "https://your-superguard-host/api/super-guard/authorization/has-permission?permissionName=orders"
+```
+
+```bash
+curl -H "Authorization: Bearer <access-token>" \
+     -H "X-API-Key: <your-api-key>" \
+     "https://your-superguard-host/api/super-guard/authorization/has-permission-action?permissionName=orders&actionName=read"
 ```
 
 Response:
@@ -45,7 +120,7 @@ Notes:
 
 - `roleNames` is comma-separated (any-of match).
 - A permission-only grant can satisfy a permission-action check.
-- Tenant/Company mode checks use the JWT tenant context as implemented by SuperGuard.
+- In `MultiTenant`/`MultiCompany` mode, checks use the JWT tenant context as implemented by SuperGuard.
 
 ## ASP.NET Core integration
 
@@ -54,9 +129,15 @@ Use `SuperGuard.AspNetCore` to apply checks with normal ASP.NET Core authorizati
 ```csharp
 builder.Services.AddSuperGuard(builder.Configuration);
 
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Action-based permission check
 app.MapGet("/orders", () => Results.Ok())
    .RequireAuthorization("orders.read");
 
+// Role-only check
 app.MapGet("/admin-area", () => Results.Ok())
    .RequireAuthorization(new AuthorizeAttribute { Roles = "admin,manager" });
 ```
@@ -67,4 +148,4 @@ The package calls SuperGuard for live authorization decisions. It does not use J
 
 ## Admin panel authorization
 
-The admin panel uses policy-based Razor Page authorization with Management permissions and a permission checker service. It is separate from the business app JWT flow.
+The admin panel uses policy-based authorization with Management permissions and a permission checker service. It is separate from the business app JWT flow.

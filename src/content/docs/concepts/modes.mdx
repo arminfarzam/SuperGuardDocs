@@ -1,6 +1,6 @@
 ---
 title: Application Modes
-description: Learn how Standalone, Company, and Tenant modes change SuperGuard behavior.
+description: Learn how the Standalone, MultiTenant, and MultiCompany modes change SuperGuard behavior.
 ---
 
 SuperGuard runs in exactly one **application mode**. The mode is a deployment-time choice and affects API routes, request/response shapes, admin UI behavior, and how users and roles are scoped.
@@ -9,12 +9,12 @@ SuperGuard runs in exactly one **application mode**. The mode is a deployment-ti
 
 | Mode | Config value | Use when |
 | --- | --- | --- |
-| **Standalone** | `Standalone` | Your application has no Company or Tenant separation. |
-| **Company** | `MultiCompany` | Your application manages users by company. |
-| **Tenant** | `MultiTenant` | Your application manages users by tenant. |
+| **Standalone** | `Standalone` | Your application has no company or tenant separation. |
+| **MultiTenant** | `MultiTenant` | Your application manages users by tenant. |
+| **MultiCompany** | `MultiCompany` | Your application manages users by company. |
 
 <Callout type="warning" title="Choose before real data">
-Set the mode before creating real data. The project uses mode-specific EF Core migrations/history tables. Use a fresh/empty database when switching modes.
+Set the mode before creating real data. Use a fresh/empty database for a new instance, and do not switch application modes on an existing populated database.
 </Callout>
 
 ## How to set the mode
@@ -43,24 +43,24 @@ Valid values are `Standalone`, `MultiTenant`, and `MultiCompany` (case-insensiti
 - No company/tenant fields in login/OTP/generate-OTP/forgot-password/reset-password request shapes.
 - No company selection endpoint.
 - Users and roles are managed in one scope.
-- Admin UI hides Company/Tenant navigation and tenant-access fields.
+- Admin UI hides company/tenant navigation and tenant-access fields.
 
-### Company
-
-- Tenant-management API group is exposed as `/api/super-guard/companies` (Company naming).
-- Company login and OTP login require `companyKey`.
-- Company selection endpoint is available: `POST /api/super-guard/auth/select-company`.
-- `POST /auth/logout-all-companies` is available (Company mode only).
-- User/role create/update/get/set-roles schemas are Company-specific.
-- Dashboard/history endpoints accept an optional `companyKey` scope query parameter.
-
-### Tenant
+### MultiTenant
 
 - Tenant-management API group is exposed as `/api/super-guard/tenants`.
 - Tenant login/OTP login can carry an optional `tenantKey`; tenant-scoped identifier lookup applies.
-- Generate-OTP and reset-password flows carry tenant key in Tenant mode.
-- User/role schemas are Tenant-specific.
+- Generate-OTP and reset-password flows carry tenant key in `MultiTenant` mode.
+- User/role schemas are tenant-specific.
 - Dashboard/history endpoints accept an optional `tenantKey` scope query parameter.
+
+### MultiCompany
+
+- Company-management API group is exposed as `/api/super-guard/companies`.
+- Company login and OTP login require `companyKey`.
+- Company selection endpoint is available: `POST /api/super-guard/auth/select-company`.
+- `POST /auth/logout-all-companies` is available in `MultiCompany` mode only.
+- User/role create/update/get/set-roles schemas are company-specific.
+- Dashboard/history endpoints accept an optional `companyKey` scope query parameter.
 
 <Callout type="note" title="Read the right schema">
 The server registers only the endpoint/schema variant for the configured mode. Swagger and the API reference should be read for the mode you run.

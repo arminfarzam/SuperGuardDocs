@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Shield } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 
 const docLinks = [
@@ -12,7 +12,6 @@ const docLinks = [
 ];
 
 const projectLinks = [
-  { label: "GitHub", href: siteConfig.links.github, external: true },
   { label: "NuGet", href: siteConfig.links.nuget, external: true },
   { label: "Troubleshooting", href: "/docs/troubleshooting/", external: false },
   { label: "FAQ", href: "/docs/faq/", external: false },
@@ -25,9 +24,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5 text-foreground no-underline">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Shield className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <Image src="/superguard-logo.png" alt="SuperGuard logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
               <span className="text-lg font-semibold tracking-tight">SuperGuard</span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
@@ -35,7 +32,7 @@ export function Footer() {
               Deploy your own instance, keep control of your data, and integrate with ASP.NET Core.
             </p>
             <p className="mt-4 text-xs text-muted-foreground">
-              Built for .NET. Not a SaaS. Not a shared service.
+              Built for .NET. Not a shared service.
             </p>
           </div>
 
@@ -72,12 +69,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} SuperGuard. Documentation built for the SuperGuard project.</p>
-          <p>
-            <span className="text-muted-foreground">Palette &amp; theme tokens: </span>
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.72rem]">src/app/globals.css</code>
-          </p>
+        <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} SuperGuard.</p>
         </div>
       </div>
     </footer>

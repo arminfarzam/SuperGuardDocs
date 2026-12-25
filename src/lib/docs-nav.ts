@@ -30,6 +30,7 @@ export const docsNav: NavSection[] = [
     title: "Configuration & Deployment",
     items: [
       { title: "Configuration", href: "/docs/configuration/", description: "All configuration keys and environment variables." },
+      { title: "Localization", href: "/docs/configuration/localization/", description: "Localized API error responses and Accept-Language behavior." },
       { title: "Docker & Deployment", href: "/docs/deployment/", description: "Run, persist keys, update, and operate safely." },
       { title: "Database & Migrations", href: "/docs/deployment/database-migrations/", description: "Database setup and migration behavior." },
     ],

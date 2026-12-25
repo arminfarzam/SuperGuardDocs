@@ -29,10 +29,10 @@ SuperGuard supports:
     <p><strong>Standalone</strong> login/OTP requests do not include company/tenant key fields. There is no company selection step.</p>
   </ModePanel>
   <ModePanel mode="company">
-    <p><strong>Company</strong> login and OTP login require <code>companyKey</code>. If the user must select company context (per flow), use <code>POST /api/super-guard/auth/select-company</code> (Company mode only).</p>
+    <p><strong>Company</strong> login and OTP login require <code>companyKey</code>. If the user must select company context (per flow), use <code>POST /api/super-guard/auth/select-company</code> (<code>MultiCompany</code> mode only).</p>
   </ModePanel>
   <ModePanel mode="tenant">
-    <p><strong>Tenant</strong> login/OTP login can carry an optional <code>tenantKey</code>. Tenant-scoped identifier lookup is applied where configured by the service. Generate-OTP and reset-password flows carry tenant key in Tenant mode.</p>
+    <p><strong>Tenant</strong> login/OTP login can carry an optional <code>tenantKey</code>. Tenant-scoped identifier lookup is applied where configured by the service. Generate-OTP and reset-password flows carry tenant key in <code>MultiTenant</code> mode.</p>
   </ModePanel>
 </ModeTabs>
 
@@ -67,7 +67,7 @@ Session endpoints (require Bearer auth):
 
 - `POST /api/super-guard/auth/logout` — revoke current session
 - `POST /api/super-guard/auth/logout-all` — revoke sessions in current scope
-- `POST /api/super-guard/auth/logout-all-companies` — Company mode only
+- `POST /api/super-guard/auth/logout-all-companies` — `MultiCompany` mode only
 - `GET /api/super-guard/auth/sessions` — list active sessions (current scope)
 - `DELETE /api/super-guard/auth/sessions/{sessionId}` — revoke one of your sessions
 
