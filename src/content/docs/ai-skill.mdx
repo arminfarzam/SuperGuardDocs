@@ -1,0 +1,26 @@
+---
+title: AI Skill for Agents
+description: A compact SuperGuard skill file you can add to your project so coding agents use fewer tokens and make fewer integration mistakes.
+---
+
+If you use an AI coding agent in a project that integrates with SuperGuard, give it a small, high-signal skill/instructions file. This reduces prompt size and prevents common mistakes (wrong mode schema, wrong auth header, wrong callback assumptions).
+
+## Download
+
+- Download: [superguard-ai-skill.md](/superguard-ai-skill.md)
+
+## How to use
+
+1. Download `superguard-ai-skill.md`.
+2. Add it to your project where your agent reads instructions, for example:
+   - OpenCode skill: `.opencode/skills/superguard/SKILL.md` (or paste into an existing skill)
+   - Project agent instructions: `AGENTS.md` / `.github/copilot-instructions.md` / Cursor rules
+3. Keep it alongside your real SuperGuard config (mode, base URL, API key) — the skill contains SuperGuard rules, not your secrets.
+
+<Callout type="note" title="Keep secrets out of the skill">
+Do not put real API keys, passwords, connection strings, or tokens in the skill file. Use environment variables/secret stores.
+</Callout>
+
+<Callout type="tip" title="What the skill covers">
+It includes SuperGuard mode rules, auth/authorization behavior, callback/config gotchas, and a comprehensive `SuperGuard.AspNetCore` NuGet method reference (setup, DI, `ISuperGuardClient` methods, DTOs, and error handling).
+</Callout>

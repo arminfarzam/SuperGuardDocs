@@ -48,6 +48,7 @@ export const docsNav: NavSection[] = [
     title: "Integration",
     items: [
       { title: "NuGet Client", href: "/docs/nuget-client/", description: "Integrate ASP.NET Core with SuperGuard.AspNetCore." },
+      { title: "AI Skill for Agents", href: "/docs/ai-skill/", description: "Compact skill file to give coding agents SuperGuard context." },
       { title: "API Reference", href: "/docs/api-reference/", description: "HTTP endpoints, auth rules, and examples." },
     ],
   },
