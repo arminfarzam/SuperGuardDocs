@@ -75,13 +75,17 @@ Session data includes device metadata (name/type/user agent/IP/last activity) as
 
 ## Password and verification
 
-- `POST /api/super-guard/auth/forgot-password` — returns 204; sends reset token via callback (non-enumerating behavior for unknown email where applicable)
-- `POST /api/super-guard/auth/reset-password` — resets password
-- `POST /api/super-guard/auth/change-password` — requires auth
+- `POST /api/super-guard/auth/forgot-password` - returns 204; sends reset token via callback (non-enumerating behavior for unknown email where applicable)
+- `POST /api/super-guard/auth/reset-password` - resets password
+- `POST /api/super-guard/auth/change-password` - requires auth
 - Phone/email verification endpoints exist under `/auth/phone-verification/*` and `/auth/email-verification/*` (JWT-protected)
 
 <Callout type="warning" title="No secrets in responses">
 OTP/reset/verification codes are not returned in API responses and are not logged. Delivery happens through configured Business Project callbacks.
+</Callout>
+
+<Callout type="note" title="Admin-panel recovery">
+For SuperAdmin emergency recovery (Docker/CLI) and SuperAdmin-issued one-time temporary passwords for admin-panel users, see [Admin Password Recovery](/docs/security/admin-password-recovery/).
 </Callout>
 
 ## User info

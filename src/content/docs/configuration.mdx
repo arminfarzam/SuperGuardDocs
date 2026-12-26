@@ -52,7 +52,7 @@ The super-admin username is fixed to `admin` (not configurable). The initial sup
 | --- | --- | --- |
 | `InitialSuperAdmin:Email` | Seeded super-admin email | Required. Confirmed on creation. |
 | `InitialSuperAdmin:PhoneNumber` | Seeded super-admin phone number | Required. Canonical E.164 (for example `+15555550100`). Confirmed on creation. |
-| `InitialSuperAdmin:TemporaryPassword` | Seeded super-admin temporary password | Required. Must satisfy password policy (min 8, digit, lower, upper). |
+| `InitialSuperAdmin:TemporaryPassword` | Seeded super-admin temporary password | Required. Must satisfy password policy (min 8, digit, lower, upper). Also used by the `superadmin reset-password` CLI recovery command. |
 
 ## Callbacks
 
