@@ -39,6 +39,7 @@ export const docsNav: NavSection[] = [
     title: "Security",
     items: [
       { title: "Authentication", href: "/docs/authentication/", description: "Login, OTP, tokens, sessions, and recovery." },
+      { title: "Admin Password Recovery", href: "/docs/security/admin-password-recovery/", description: "SuperAdmin CLI recovery and SuperAdmin-issued temporary passwords for the admin panel." },
       { title: "Authorization", href: "/docs/authorization/", description: "Roles, permissions, actions, and live checks." },
       { title: "Users & Access", href: "/docs/users-and-access/", description: "Users, memberships, and mode differences." },
       { title: "Rate Limiting", href: "/docs/security/rate-limiting/", description: "How endpoint rate limits work." },
